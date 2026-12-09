@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07090C">
+  <title>寒芒终尽 · THE LAST COLD GLEAM</title>
+  <link rel="icon" href="assets/thumbnails/hanmang-logo.png" type="image/png">
+  <link rel="stylesheet" href="styles.css?v=1.5B">
+  <link rel="stylesheet" href="atlas.css?v=0.10.0">
+  <link rel="stylesheet" href="sys774.css?v=2B">
+  <link rel="stylesheet" href="terminal-views.css?v=3">
+  <link rel="stylesheet" href="shell-774.css?v=4">
+</head>
+<body>
+  <svg class="sys-grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <filter id="filmGrain"><feTurbulence type="fractalNoise" baseFrequency=".76" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#filmGrain)"/>
+  </svg>
+  <header class="sys-header top-hud" id="sidebar">
+    <a class="sys-brand hud-brand" href="#overview" aria-label="寒芒终尽首页">
+      <span class="brand-hex"><img src="assets/thumbnails/hanmang-logo.png" alt="" width="32" height="32"></span>
+      <span><b class="brand-cn">寒芒终尽</b><small class="brand-sub">THE LAST COLD GLEAM // 774-29</small></span>
+    </a>
+    <nav class="sys-nav view-nav" id="nav" aria-label="空间终端">
+      <a class="view-tab" href="#history-ice" data-view="history-ice" data-terminal="01"><small>01 //</small><span>历史冰层</span></a>
+      <a class="view-tab" href="#war-map" data-view="war-map" data-terminal="02"><small>02 //</small><span>活体沙盘</span></a>
+      <a class="view-tab" href="#evidence-desk" data-view="evidence-desk" data-terminal="03"><small>03 //</small><span>三号证物台</span></a>
+      <a class="view-tab" href="#blade-array" data-view="blade-array" data-terminal="04"><small>04 //</small><span>刀锋阵列</span></a>
+      <a class="view-tab" href="#equipment" data-view="equipment" data-terminal="05"><small>05 //</small><span>军械阅片台</span></a>
+    </nav>
+    <div class="sys-tools hud-right">
+      <button class="sys-button directory-toggle" id="menuBtn" type="button" aria-expanded="false" aria-controls="directory">目录 <span>/ 专题</span></button>
+      <div class="stance-switch stance-group" role="group" aria-label="罗生门情报立场">
+        <button type="button" class="stance-pill" data-stance="1" title="01 // 高校联盟公报" aria-label="01 // 高校联盟公报" aria-pressed="false"><i class="dot" aria-hidden="true"></i><span class="stance-full">01 // 高校联盟公报</span></button>
+        <button type="button" class="stance-pill" data-stance="2" title="02 // 乌尔斯地下学生网" aria-label="02 // 乌尔斯地下学生网" aria-pressed="false"><i class="dot" aria-hidden="true"></i><span class="stance-full">02 // 乌尔斯地下学生网</span></button>
+        <button type="button" class="stance-pill" data-stance="3" title="03 // 协和联合事务局简报" aria-label="03 // 协和联合事务局简报" aria-pressed="false"><i class="dot" aria-hidden="true"></i><span class="stance-full">03 // 协和联合事务局简报</span></button>
+        <button type="button" class="stance-pill" data-stance="4" title="04 // 774-29 三号绝密档" aria-label="04 // 774-29 三号绝密档" aria-pressed="true"><i class="dot" aria-hidden="true"></i><span class="stance-full">04 // 774-29 三号绝密档</span></button>
+      </div>
+      <button class="sys-button uv-toggle uv-btn" id="uvBtn" type="button" aria-pressed="false" title="UV-365。可按住右键或空格临时显影">UV-365</button>
+      <button class="sys-button search-toggle search-trigger" id="searchBtn" type="button" aria-haspopup="dialog">检索 <kbd class="kbd">Ctrl K</kbd></button>
+    </div>
+    <nav id="directory" class="sys-directory" aria-label="完整档案目录" hidden></nav>
+  </header>
+  <main id="main"><section id="app"></section></main>
+  <div class="signal-scan" aria-hidden="true"></div>
+  <div class="uv-ring uv-lens-cursor" aria-hidden="true"><i class="uv-lens-crosshair"></i><span class="uv-lens-label">UV-365nm</span></div>
+  <div id="backdrop" class="sys-backdrop" aria-hidden="true"></div>
+  <aside class="inspector" id="inspector" role="dialog" aria-modal="true" aria-label="机密卷宗详情" aria-hidden="true" tabindex="-1"><button type="button" class="inspector-close" aria-label="关闭详情">×</button><div id="inspectorBody"></div></aside>
+  <section id="searchDialog" class="search-dialog" role="dialog" aria-modal="true" aria-label="终端检索" aria-hidden="true" tabindex="-1">
+    <div class="search-dialog__head"><label for="search">终端检索</label><button type="button" class="sys-button" data-close-search aria-label="关闭检索">×</button></div>
+    <input id="search" type="search" placeholder="输入编号、名称或别名" autocomplete="off" aria-controls="searchPanel">
+    <div id="searchPanel" class="search-results" aria-live="polite"></div>
+  </section>
+  <section id="optics" class="optics" role="dialog" aria-modal="true" aria-label="军械光学阅片台" aria-hidden="true" tabindex="-1"></section>
+  <script src="data.js?v=0.10.0"></script>
+  <script src="v03.js?v=0.10.0"></script>
+  <script src="v04-model.js?v=0.10.0"></script>
+  <script src="equipment-data.js?v=0.10.0"></script>
+  <script src="content-updates.js?v=0.10.0"></script>
+  <script src="visual-manifest.js?v=774-29.1"></script>
+  <script src="content-patch.js?v=1.5B"></script>
+  <script src="stance-overlays.js?v=4"></script>
+  <script src="map-coords.js?v=3"></script>
+  <script src="terminal-views.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
