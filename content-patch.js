@@ -839,4 +839,8 @@
   amend('HM-EQP-0157', { model: 'M-24' });
   amend('HM-EQP-0159', { model: 'S-25' });
   amend('HM-EQP-0161', { model: 'SG-22' });
+
+  amend('HM-EQP-0042', { name: '砺卫部正式徽章', model: '制式徽章与单色涂装' });
+  amend('HM-EQP-0070', { model: '制式徽章与单色涂装' });
+  amend('HM-EQP-0097', { model: '制式徽章与单色涂装' });
 })();

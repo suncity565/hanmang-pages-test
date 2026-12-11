@@ -2417,7 +2417,20 @@ body.mode-spatial .desk-canvas.evidence-field {
     radial-gradient(circle at 50% 48%, rgba(28, 35, 44, 0.32) 0%, rgba(7, 9, 12, 0.96) 80%);
   background-size:48px 48px,48px 48px,100% 100%;
 }
-body.mode-spatial .desk-canvas.case-a { min-width:1240px; min-height:max(540px,100%); }
+body.mode-spatial .desk-canvas.case-a { min-width:1460px; min-height:820px; }
+body.mode-spatial .desk-canvas.case-b { min-width:1280px; min-height:max(620px,100%); }
+body.mode-spatial .desk-canvas.case-c { min-width:1240px; min-height:max(620px,100%); }
+body.mode-spatial .desk-canvas :is(.folder-card,.treaty-card) { width:232px; }
+body.mode-spatial .desk-zones {
+  position:absolute;
+  inset:12px 28px auto;
+  display:flex;
+  justify-content:space-between;
+  font:10px var(--font-mono);
+  color:var(--text-silver);
+  opacity:.28;
+  pointer-events:none;
+}
 body.mode-spatial .desk-bottom-hud {
   position:absolute;
   inset:auto 0 0;
@@ -2466,11 +2479,38 @@ body.mode-spatial #inspector.is-binder .binder-page .dossier-slot { height:132px
 body.mode-spatial #inspector.is-binder .binder-spine .spine-clip { border-radius:3px !important; }
 
 /* Hydraulic blade array */
-body.mode-spatial .blade-shell > .space-bar { left:auto; right:16px; }
+body.mode-spatial .blade-shell > .space-bar {
+  left: auto;
+  right: 16px;
+  max-width: calc(100% - 32px);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body.mode-spatial .blade-shell > .space-bar .sys-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+body.mode-spatial .slice-v-role {
+  flex: 0 0 auto;
+  padding: 4px 2px;
+  border: 1px solid #425865;
+  border-radius: 0;
+  background: #17232B;
+  color: #BDCDE0;
+  font: normal 10px/1.2 var(--font-mono);
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+body.mode-spatial .slice-v-role.is-conditional {
+  border-color: #88454A;
+  background: #29191D;
+  color: #E8B5B7;
+}
 body.mode-spatial .blade-shell > .blade-groups { top:56px; }
 body.mode-spatial .slices-gallery { min-height:0; gap:0; }
 body.mode-spatial .slices-gallery .blade-slice { min-width:0; min-height:0; clip-path:none; box-shadow:none; }
-body.mode-spatial .blade-slice .slice-collapsed { width:100%; border:0; background:transparent; }
+body.mode-spatial .blade-slice .slice-collapsed { width:100%; border:0; background:transparent; padding-top: 66px; }
 body.mode-spatial .blade-slice.is-active .slice-collapsed { visibility:hidden; }
 body.mode-spatial .blade-slice .slice-v-title { font-size:21px; }
 body.mode-spatial .blade-slice .slice-mini-emblem { width:34px; height:34px; filter:grayscale(1); margin:0; }
@@ -2693,10 +2733,26 @@ body.mode-spatial #mapReadout {
   white-space:nowrap;
 }
 body.mode-spatial .space-shell > .space-bar .sys-button { min-height:27px; padding:5px 8px; }
-body.mode-spatial .map-art { position:relative; z-index:1; filter:none; mask-image:none; }
+body.mode-spatial .map-world .map-art {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  filter:none;
+  mask-image:none;
+}
+body.mode-spatial .map-world .map-art img,
+body.mode-spatial .map-world .map-art .map-holo-img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  display:block;
+}
 body.mode-spatial .map-overlay { position:absolute; inset:0; z-index:10; pointer-events:none; }
 body.mode-spatial .map-overlay .map-pin { pointer-events:auto; }
-body.mode-spatial .map-art .map-holo-img,
 body.mode-spatial .map-art .map-holo-annotations {
   position:absolute;
   inset:0;
@@ -2705,7 +2761,8 @@ body.mode-spatial .map-art .map-holo-annotations {
   display:none;
   pointer-events:none;
 }
-body.mode-spatial .map-art .map-holo-img { z-index:2; object-fit:cover; }
+body.mode-spatial .map-world .map-art .map-holo-img { z-index:2; pointer-events:none; }
+body.mode-spatial .map-world .map-art:not(.map-art--holo) .map-holo-img { display:none; }
 body.mode-spatial .map-art .map-holo-annotations { z-index:3; }
 body.mode-spatial #app .map-art--holo .asset-image:not(.map-holo-img) {
   display:none;
@@ -2979,7 +3036,37 @@ body.mode-spatial #app .map-pin .map-tag {
   box-shadow:0 8px 20px rgba(0,0,0,.85);
 }
 
-/* Inspector drawer full-width adaptive horizontal galleries (uncropped group portraits & auxiliary emblems) */
+body.mode-spatial #app .map-pin[data-map-pin="HM-TOP-0044"],
+body.mode-spatial #app .map-pin[data-map-pin="HM-ORG-0001"],
+body.mode-spatial #app .map-pin[data-map-pin="HM-ACA-0010"],
+body.mode-spatial #app .map-pin[data-map-pin="HM-ACA-0005"] {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+}
+body.mode-spatial #app .map-pin[data-map-pin="HM-TOP-0044"] .map-pin-image,
+body.mode-spatial #app .map-pin[data-map-pin="HM-ORG-0001"] .map-pin-image,
+body.mode-spatial #app .map-pin[data-map-pin="HM-ACA-0010"] .map-pin-image,
+body.mode-spatial #app .map-pin[data-map-pin="HM-ACA-0005"] .map-pin-image {
+  width: 26px;
+  height: 26px;
+}
+body.mode-spatial #app .map-pin[data-map-pin="HM-TOP-0044"] .map-tag {
+  bottom: auto;
+  top: 18%;
+  left: auto;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+body.mode-spatial #app .map-pin[data-map-pin="HM-ORG-0001"] .map-tag {
+  bottom: auto;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-64%);
+  max-width: none;
+  white-space: nowrap;
+}
+
 .inspector .visual-grid {
   display:grid !important;
   grid-template-columns:1fr !important;
@@ -3184,6 +3271,10 @@ body.mode-spatial :is(.map-mobile-fab,.map-mobile-layer-close,.map-mobile-brief-
     margin: 0;
     letter-spacing: .06em;
   }
+  body.mode-spatial .slice-v-role {
+    padding: 2px 4px;
+    writing-mode: horizontal-tb;
+  }
   body.mode-spatial .blade-slice .slice-v-title {
     flex: 1;
     font-size: 16px;
@@ -3206,6 +3297,23 @@ body.mode-spatial :is(.map-mobile-fab,.map-mobile-layer-close,.map-mobile-brief-
     flex-direction: column;
     gap: 12px;
   }
+  body.mode-spatial .evidence-shell > .desk-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.mode-spatial .desk-toolbar .sys-button { flex: 0 0 auto; white-space: nowrap; }
+  body.mode-spatial .blade-slice .blade-content--gallery {
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    gap: 8px !important;
+    padding: 10px 12px 14px !important;
+  }
+  body.mode-spatial #app .blade-content--gallery .blade-portrait {
+    margin: 0;
+    height: auto !important;
+    min-height: 0 !important;
+  }
   body.mode-spatial .blade-slice .blade-school { gap: 16px; }
   body.mode-spatial .blade-people {
     flex: 1 1 auto;
@@ -3218,10 +3326,19 @@ body.mode-spatial :is(.map-mobile-fab,.map-mobile-layer-close,.map-mobile-brief-
     inset: auto !important;
     width: 100%;
     min-height: 0 !important;
-    padding: 8px 0 0 !important;
+    padding: 2px 0 0 !important;
     background: transparent !important;
     z-index: 10;
     pointer-events: auto;
+  }
+  body.mode-spatial .blade-gallery-caption h2 {
+    font-size: 22px;
+    margin: 4px 0;
+    line-height: 1.25;
+  }
+  body.mode-spatial .blade-gallery-caption p {
+    margin: 0 0 8px;
+    font-size: 13px;
   }
   body.mode-spatial .blade-gallery-caption .space-actions button {
     min-height: 40px;
@@ -3427,18 +3544,5 @@ body.mode-spatial :is(.map-mobile-fab,.map-mobile-layer-close,.map-mobile-brief-
   }
   body.mode-spatial #mapReadout { font-size: 9px; padding: 2px 5px; }
   body.mode-spatial .map-scenario-legend { display: none; }
-  /* Keep Concos accessible alongside the neighboring conditional academy pin. */
-  body.mode-spatial #app .map-stage:not(:has(.map-calibration:not([hidden])))
-    .map-pins:has([data-map-pin="HM-ACA-0007"]:not([hidden])) .map-pin--region {
-    width: 28px;
-    height: 28px;
-    padding: 2px;
-    translate: calc(var(--pin-scale,1) * 5px) calc(var(--pin-scale,1) * 30px);
-  }
-  body.mode-spatial #app .map-stage:not(:has(.map-calibration:not([hidden])))
-    .map-pins:has([data-map-pin="HM-ACA-0007"]:not([hidden])) .map-pin--region .map-pin-image {
-    width: 21px;
-    height: 21px;
-  }
   body.mode-spatial .map-inspection { bottom: calc(108px + env(safe-area-inset-bottom)); }
 }

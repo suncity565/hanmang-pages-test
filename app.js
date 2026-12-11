@@ -56,7 +56,25 @@ const wursArtWw1Record = {
   ],
   people: []
 };
-const recordById = id => id === 'HM-ACA-0001-WW1' ? wursArtWw1Record : (entityById(id) ?? equipmentIndex.get(id));
+const jointPactColdWarRecord = {
+  archiveId: 'HM-ORG-0005-COLDWAR',
+  baseId: 'HM-ORG-0005',
+  entityType: 'organization',
+  name: '联合自卫公约（扩张版）',
+  image: 'assets/joint-self-defense-pact-expanded.png',
+  type: '北方冷战阵营',
+  parentName: '北境联合学院主导 · 扩张联约体系',
+  narrativeScope: '条件时间线 / 冷战两极分支',
+  canonStatus: '未来条件路线',
+  summary: '在「联约—高校联盟冷战两极」条件路线下，北境联合学院主导扩张原五校联约框架，吸纳北方七校、北诺斯波特托管区以及西线瓦伦、墨丘利等地，与南方高校联盟形成长期对峙的北方冷战阵营。标识中央嵌入代表北境核心主导地位的纯白四芒星；该形态仅在冷战条件分支下生效，不替代 1038 年既成历史中的五校中立自卫公约。',
+  details: '本条目仅呈现「联约—高校联盟冷战两极」条件分支下的战后扩张格局：扩张版联约统筹北境、西北四校、北方七校、北诺斯波特托管区与西线瓦伦、墨丘利，同南方高校联盟（及原铁律合并诺斯波特中南部后的宣称政权）隔界形成南北两极冷战态势。切回 1037/1038 既成历史图层或其他档案入口时，联合自卫公约仍维持五校武装中立原版档案。',
+  topicIds: ['HM-RTE-0007']
+};
+const recordById = id => {
+  if (id === wursArtWw1Record.archiveId) return wursArtWw1Record;
+  if (id === jointPactColdWarRecord.archiveId) return jointPactColdWarRecord;
+  return entityById(id) ?? equipmentIndex.get(id);
+};
 const assetUrl = src => src.startsWith('assets/') && window.hanmangOfflineAsset ? window.hanmangOfflineAsset(src) : src;
 const getAsset = src => visualManifest.assets[src] ?? {};
 const previewImage = src => {
@@ -117,7 +135,8 @@ function bindAssets(root) {
 
 let stanceId = 4;
 function getStanceView(record, id = stanceId) {
-  const overlay = overlays.items[record.archiveId];
+  const overlayId = record?.archiveId === jointPactColdWarRecord.archiveId ? 'HM-SCEN-COLDWAR' : record?.archiveId;
+  const overlay = overlays.items[overlayId];
   const commentary = overlay?.notes?.[id - 1];
   const note = overlay?.uvNote || '';
   return {
@@ -406,7 +425,7 @@ function equipmentResults() {
         ${assetFrame(item.image, `${item.model} ${item.name}`, {slot:'equipment-tray equip-thumb-box', className:'equip-sheet-mini'})}
         <div class="equipment-body equip-card-body"><div class="card-top"><span class="equip-serial-badge">${escapeHtml(item.archiveId)}</span>${item.extraImages?.length ? '<span class="multi-image">多图</span>' : ''}</div>
           <small class="equipment-affiliation equip-faction-tag">${escapeHtml(item.academy)} / ${escapeHtml(item.branch)} / ${escapeHtml(item.category)}</small>
-          <h3>${escapeHtml(item.name)}</h3><h4 class="${item.model.includes('待') ? 'pending-model' : ''}">${escapeHtml(item.model)}</h4>
+          <h3>${escapeHtml(item.name)}</h3><h4 class="${item.category !== '组织标识' && item.model.includes('待') ? 'pending-model' : ''}">${escapeHtml(item.model)}</h4>
           ${stancePanel(item,true)}
         </div>
       </button>`).join('')}</section>` : '<p class="equipment-empty">没有符合当前条件的装备档案</p>'}`;
@@ -619,7 +638,8 @@ let opticsSession;
 function openEquipment(id) {
   const item = equipmentIndex.get(id);
   if (!item) return;
-  openOptics({ item, images: [{src:item.image,title:`${item.model} ${item.name}`}, ...(item.extraImages ?? [])] });
+  const title = item.category === '组织标识' ? item.name : `${item.model} ${item.name}`;
+  openOptics({ item, images: [{src:item.image,title}, ...(item.extraImages ?? [])] });
 }
 
 function opticsUvNote(item) {
@@ -660,7 +680,7 @@ function openOptics({ item, images = [], appearance = '', local = false, initial
 }
 
 function equipmentSpecs(item) {
-  const fields = [['型号', item.model], ['学院', item.academy], ['军种', item.branch], ['装备类别', item.category], ['资料状态', item.status], ['来源文件', item.sourceFile]];
+  const fields = [[item.category === '组织标识' ? '规格类型' : '型号', item.model], ['学院', item.academy], ['军种', item.branch], ['装备类别', item.category], ['资料状态', item.status], ['来源文件', item.sourceFile]];
   return `<div class="detail-meta spec-meta-grid">${fields.map(([label,value]) => `<div class="spec-meta-box"><small class="spec-meta-k">${label}</small><span class="spec-meta-v">${escapeHtml(value)}</span></div>`).join('')}</div>
     <h3>正式设定</h3><p>${escapeHtml(item.summary)}</p>${item.designReference ? `<h3>设计与时代参考</h3><p>${escapeHtml(item.designReference)}</p>` : ''}
     ${stancePanel(item)}${getStanceView(item).note ? '' : uvNote(opticsUvNote(item), true, '[UV-365 // 光学复核]')}`;
@@ -849,17 +869,21 @@ function openEntity(id, opts = {}) {
   const isBack = Boolean(opts?._fromBack);
   const resolvedId = opts?._raw ? id : (mergedAcademyTopics[id] ?? id);
   const isWursWw1 = resolvedId === 'HM-ACA-0001' && opts?.era === 'ww1';
-  const item = isWursWw1 ? wursArtWw1Record : entityById(resolvedId); if (!item) return;
+  const isPactColdWar = resolvedId === 'HM-ORG-0005' && opts?.scenario === 'coldwar';
+  const item = isWursWw1 ? wursArtWw1Record : isPactColdWar ? jointPactColdWarRecord : entityById(resolvedId);
+  if (!item) return;
   const drawerAlreadyOpen = currentModal() === inspector;
-  const nextEntry = { id: resolvedId, era: opts?.era || '' };
+  const nextEntry = { id: resolvedId, era: opts?.era || '', scenario: opts?.scenario || '' };
   if (!drawerAlreadyOpen) {
     inspectorHistory.length = 0;
-  } else if (!isBack && inspectorCurrent && (inspectorCurrent.id !== nextEntry.id || inspectorCurrent.era !== nextEntry.era)) {
+  } else if (!isBack && inspectorCurrent && (inspectorCurrent.id !== nextEntry.id || inspectorCurrent.era !== nextEntry.era || inspectorCurrent.scenario !== nextEntry.scenario)) {
     inspectorHistory.push(inspectorCurrent);
   }
   inspectorCurrent = nextEntry;
   const prevEntry = inspectorHistory.at(-1);
-  const prevTitle = prevEntry ? (recordById(prevEntry.id)?.name || prevEntry.id) : '';
+  const prevTitle = prevEntry?.scenario === 'coldwar' && prevEntry.id === jointPactColdWarRecord.baseId
+    ? jointPactColdWarRecord.name
+    : prevEntry ? (recordById(prevEntry.id)?.name || prevEntry.id) : '';
   const backButton = `<button type="button" class="sys-button inspector-back${prevEntry ? ' is-active' : ' is-disabled'}" data-inspector-back ${prevEntry ? `title="返回上一页：${escapeHtml(prevTitle)}"` : 'disabled aria-disabled="true"'}>← 返回上一页</button>`;
   const galleryKey = item.baseId || item.archiveId;
   const mergedTopicId = !isWursWw1 ? academyPoliticsTopic[item.archiveId] : null;
@@ -867,7 +891,12 @@ function openEntity(id, opts = {}) {
   let body = '';
   if (item.entityType === 'academy') body = `<p class="detail-lead">${escapeHtml(item.details)}</p><div class="detail-meta"><div><small>阵营／归属</small>${escapeHtml(item.camp)}</div><div><small>历史定位</small>${escapeHtml(item.former)}</div><div><small>档案状态</small>${escapeHtml(item.archiveStatus)}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div><div><small>游戏状态</small>${isWursWw1?'一战时期档案':item.archiveGroup==='regional'?'地区学院档案':item.playable===false?'非独立可玩势力':'核心学院记录'}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>核心议题</h2><ul class="issue-list">${item.issues.map((value, index) => `<li><span>${String(index + 1).padStart(2, '0')} //</span> ${escapeHtml(value)}</li>`).join('')}</ul>${item.people.length ? `<h2>关联人物</h2><p>${item.people.map(escapeHtml).join(' · ')}</p>` : ''}${mergedTopic ? `<h2>学院政治与社会全档</h2><div class="topic-prose">${renderTopicBody(mergedTopic)}</div>` : ''}`;
   if (item.entityType === 'person') body = `<div class="detail-meta"><div><small>身份</small>${escapeHtml(item.role)}</div><div><small>所属</small>${escapeHtml(item.affiliation)}</div>${item.narrativeScope ? `<div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div>` : ''}</div><h2>已知记录</h2><p>${escapeHtml(item.summary)}</p>${item.details ? `<p>${escapeHtml(item.details)}</p>` : ''}<div class="warning-file"><b>资料边界</b><p>该人物档案仅依据当前资料，尚未确认的姓名、性格与经历不会补写。</p></div>`;
-  if (item.entityType === 'organization') body = `<div class="detail-meta"><div><small>组织类型</small>${escapeHtml(item.type)}</div><div><small>所属体系</small>${escapeHtml(item.parentName||'独立组织记录')}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope||'1038年既成历史')}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>组织摘要</h2><p>${escapeHtml(item.summary)}</p>${visualGallery('辅助徽章', visualManifest?.auxiliaryEmblems[item.archiveId])}`;
+  if (item.entityType === 'organization') {
+    body = `<div class="detail-meta"><div><small>组织类型</small>${escapeHtml(item.type)}</div><div><small>所属体系</small>${escapeHtml(item.parentName||'独立组织记录')}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope||'1038年既成历史')}</div><div><small>设定状态</small>${item.canonStatus}</div></div>
+      ${isPactColdWar ? `<div class="warning-file"><b>条件路线形态 // 冷战两极分支</b><p>${escapeHtml(item.details)}</p></div>` : ''}
+      <h2>组织摘要</h2><p>${escapeHtml(item.summary)}</p>
+      ${isPactColdWar ? `<div class="space-actions"><button type="button" class="sys-button" data-open="HM-ORG-0005">查看 1038 原版五校中立公约档案 →</button></div>` : visualGallery('辅助徽章', visualManifest?.auxiliaryEmblems[item.archiveId])}`;
+  }
   if (item.entityType === 'event') body = `<div class="detail-meta"><div><small>纪年</small>${escapeHtml(item.dateLabel)}</div><div><small>时间精度</small>${item.datePrecision}</div><div><small>事件类型</small>${item.eventType}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>已确认记录</h2><p>${escapeHtml(item.summary)}</p>`;
   if (item.entityType === 'mechanism') body = `<p class="detail-lead">${escapeHtml(item.details)}</p><h2>能力边界</h2><ul>${item.limits.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul><h2>影响因素</h2><p>${escapeHtml(item.factors)}</p><h2>特殊个体</h2><p>${escapeHtml(item.exception)}</p>`;
   if (item.entityType === 'route') body = `<div class="warning-file"><b>${escapeHtml(item.status)}</b><p>本条属于未来路线档案，不写入1038年既成历史。</p></div><h2>路线摘要</h2><p>${escapeHtml(item.summary)}</p>${visualGallery('辅助徽章', visualManifest?.auxiliaryEmblems[item.archiveId])}`;
@@ -1036,7 +1065,7 @@ header.addEventListener('click', event => {
 inspector.addEventListener('click', event => {
   if (event.target.closest('[data-inspector-back]')) {
     const prev = inspectorHistory.pop();
-    if (prev) openEntity(prev.id, { ...(prev.era ? { era: prev.era } : {}), _fromBack: true });
+    if (prev) openEntity(prev.id, { era: prev.era, scenario: prev.scenario, _fromBack: true });
     return;
   }
   if (event.target.closest('[data-optics-uv]')) toggleUv(event);

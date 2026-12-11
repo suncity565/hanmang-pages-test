@@ -154,7 +154,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     { id:'brent', name:'布伦特', lx:695, ly:435 },
     { id:'capeward', name:'凯普沃德', lx:895, ly:470 },
     { id:'north', name:'北境联合学院', sub:'NORTHERN UNION', major:true, lx:1235, ly:448 },
-    { id:'born', name:'博恩', sub:'BORN', lx:1360, ly:544 },
+    { id:'born', name:'博恩', sub:'BORN', lx:1372, ly:534 },
     { id:'thule', name:'图勒', northSeven:true, lx:1595, ly:255 },
     { id:'coldcape', name:'寒岬', northSeven:true, lx:1765, ly:195 },
     { id:'grayrock', name:'灰岩', northSeven:true, lx:1688, ly:328 },
@@ -164,24 +164,26 @@ window.createTerminalViews = function createTerminalViews(api) {
     { id:'northport', name:'诺斯波特', sub:'NORTHPORT', major:true, lx:1880, ly:582 },
     { id:'pharos', name:'法罗斯', lx:2085, ly:735 },
     { id:'plainwell', name:'普林韦尔', lx:745, ly:582 },
-    { id:'stonewall', name:'斯通沃尔', lx:862, ly:698 },
+    { id:'stonewall', name:'斯通沃尔', lx:878, ly:668 },
     { id:'mercury', name:'墨丘利', lx:628, ly:725 },
-    { id:'valen', name:'瓦伦', lx:772, ly:812 },
+    { id:'valen', name:'瓦伦', lx:816, ly:774 },
     { id:'libra', name:'利布拉', lx:1018, ly:742 },
-    { id:'korte', name:'科尔特', sub:'KORTE', major:true, lx:1370, ly:724 },
+    { id:'korte', name:'科尔特', sub:'KORTE', major:true, lx:1422, ly:650 },
     { id:'danzig', name:'丹茨', northSeven:true, lx:1615, ly:552 },
-    { id:'concos', name:'康科斯', sub:'CONCOS', lx:1422, ly:832 },
-    { id:'tielv', name:'铁律', sub:'TIELV', major:true, lx:1615, ly:788 },
-    { id:'whitereef', name:'白礁', lx:625, ly:888 },
-    { id:'flora', name:'弗洛拉', lx:652, ly:1062 },
-    { id:'carlisle', name:'卡莱尔', lx:735, ly:1318 },
+    { id:'concos', name:'康科斯', sub:'CONCOS', lx:1406, ly:744 },
+    { id:'tielv', name:'铁律', sub:'TIELV', major:true, lx:1596, ly:752 },
+    { id:'whitereef', name:'白礁', lx:604, ly:848 },
+    { id:'flora', name:'弗洛拉', lx:664, ly:988 },
+    { id:'carlisle', name:'卡莱尔', lx:642, ly:1165 },
+    { id:'oxy', name:'奥克西', lx:732, ly:1362 },
     { id:'concord', name:'协和联合学院', sub:'CONCORD UNION', major:true, lx:902, ly:1126 },
-    { id:'aksen', name:'阿克森', sub:'AKSEN', major:true, lx:1185, ly:972 },
+    { id:'aksen', name:'阿克森', sub:'AKSEN', major:true, lx:1174, ly:924 },
     { id:'lifeng', name:'砺锋', sub:'LIFENG', major:true, lx:1508, ly:1022 },
-    { id:'stonepass', name:'石关', lx:1062, ly:1098 },
-    { id:'wurs', name:'乌尔斯', sub:'WURS', major:true, lx:1232, ly:1296 },
+    { id:'stonepass', name:'石关', lx:1126, ly:1094 },
+    { id:'wurs', name:'乌尔斯', sub:'WURS', major:true, lx:1236, ly:1244 },
     { id:'silva', name:'希尔瓦', lx:1495, ly:1185 },
     { id:'ragusa', name:'拉古萨', lx:1475, ly:1312 },
+    { id:'argo', name:'阿尔戈', lx:1618, ly:1432 },
     { id:'veris', name:'维里斯', sub:'VERIS', major:true, lx:1885, ly:1224 }
   ];
   function renderHoloOverlaySvg() {
@@ -189,13 +191,13 @@ window.createTerminalViews = function createTerminalViews(api) {
     const fedLike = isFederation() || isNorthCrisis();
     const crisis = isNorthCrisis();
     const cold = isColdWar();
-    return `<svg class="map-holo-annotations${isFederation()?' is-fed-lod':''}" viewBox="0 0 2752 1536" aria-hidden="true">
+    return `<svg class="map-holo-annotations${isFederation()?' is-fed-lod':''}" viewBox="0 0 2752 1536" preserveAspectRatio="none" aria-hidden="true">
       <g class="holo-inland-sea">
-        <text x="1068" y="592" text-anchor="middle" fill="#6DB6E0" font-family="Microsoft YaHei UI, PingFang SC, sans-serif" font-size="26" font-weight="700" letter-spacing="8" opacity="0.82">内 海</text>
-        <text x="1068" y="618" text-anchor="middle" fill="#4E85AD" font-family="Cascadia Code, Consolas, monospace" font-size="12" letter-spacing="3" opacity="0.78">INLAND SEA</text>
+        <text x="1078" y="594" text-anchor="middle" fill="#6DB6E0" font-family="Microsoft YaHei UI, PingFang SC, sans-serif" font-size="26" font-weight="700" letter-spacing="8" opacity="0.82">内 海</text>
+        <text x="1078" y="618" text-anchor="middle" fill="#4E85AD" font-family="Cascadia Code, Consolas, monospace" font-size="12" letter-spacing="3" opacity="0.78">INLAND SEA</text>
       </g>
       <g class="holo-impassable-zone">
-        <text x="1255" y="1046" text-anchor="middle" class="holo-ridge-label">▲ 禁行山脉</text>
+        <text x="1272" y="1034" text-anchor="middle" class="holo-ridge-label">▲ 禁行山脉</text>
       </g>
       <g class="holo-labels">
         ${holoLabels.map(t => {
@@ -274,7 +276,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     const clean = annual.filter(item=>!item.secret);
     const secret = annual.filter(item=>item.secret);
     const pulses = scenarioPulses ?? pulseByYear[map.year] ?? [];
-    return `<svg class="map-vectors" viewBox="0 0 2752 1536" aria-hidden="true">
+    return `<svg class="map-vectors" viewBox="0 0 2752 1536" preserveAspectRatio="none" aria-hidden="true">
       <defs><clipPath id="mapUvSpot" clipPathUnits="userSpaceOnUse"><circle r="0"/></clipPath></defs>
       <g class="map-public-lines"${map.lines?'':' hidden'}>${clean.map(drawConnection).join('')}</g>
       <g class="map-secret-lines"${map.lines?'':' hidden'}>${secret.map(drawConnection).join('')}</g>
@@ -283,7 +285,7 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
   function mapMarkers() {
     const future = id => ['HM-ACA-0007','HM-ACA-0008','HM-ORG-0007'].includes(id);
-    const status = {'HM-ORG-0001':'1000.8–1019.11 · 总部位于今康科斯','HM-ORG-0004':'战后解散','HM-ORG-0005':'北方五校 · 中立','HM-ORG-0006':'1034.2 成立','HM-ORG-0008':'理事会体系','HM-TOP-0044':'1033 自由地区 · 跨阵营枢纽'};
+    const status = {'HM-ORG-0001':'1000.8–1019.11 · 康科斯总部','HM-ORG-0004':'战后解散','HM-ORG-0005':'北方五校 · 中立','HM-ORG-0006':'1034.2 成立','HM-ORG-0008':'理事会体系','HM-TOP-0044':'1033 自由地区 · 跨阵营枢纽'};
     const ww1 = isWw1Era();
     const fedLike = isFederation() || isNorthCrisis();
     const cold = isColdWar();
@@ -387,21 +389,38 @@ window.createTerminalViews = function createTerminalViews(api) {
 
   const mapDom = () => app.querySelector('.map-camera');
   const isNarrowMap = () => (typeof window.innerWidth === 'number' ? window.innerWidth : 1440) <= 640;
+  let mapObserver;
+
+  function activeStageSize(camera) {
+    const holo = map.holo && hasHolo();
+    const img = camera.querySelector(holo ? '.map-holo-img' : '.map-art--current');
+    const { naturalWidth, naturalHeight } = img ?? {};
+    let stageH = mapHeight;
+    if (img?.complete && naturalWidth > 0 && naturalHeight > 0) {
+      stageH = Math.round(mapWidth * naturalHeight / naturalWidth);
+    } else if (holo && (map.id === 'academies' || isScenario())) {
+      stageH = Math.round(mapWidth * 1080 / 1920);
+    } else if (!holo && map.id === 'academies') {
+      stageH = Math.round(mapWidth * 1072 / 1920);
+    }
+    return { stageW: mapWidth, stageH };
+  }
 
   function mapMetrics(camera) {
     const rect = camera.getBoundingClientRect?.();
     const width = rect?.width || 1280;
     const height = rect?.height || 720;
     const narrow = isNarrowMap();
+    const { stageW, stageH } = activeStageSize(camera);
     if (!narrow) {
-      return { rect, width, height, fit: Math.max(width / mapWidth, height / mapHeight), baseY: 0, narrow };
+      return { rect, width, height, stageW, stageH, fit: Math.min(width / stageW, height / stageH), baseY: 0, narrow };
     }
     const deckHeight = app.querySelector('.map-timeline-deck')?.getBoundingClientRect?.()?.height || 92;
     const topPad = 48;
     const safeHeight = Math.max(200, height - deckHeight - topPad);
-    const fit = Math.min(width / (mapWidth * .60), safeHeight / (mapHeight * .84));
+    const fit = Math.min(width / (stageW * 0.62), safeHeight / (stageH * 0.84));
     const baseY = (topPad - deckHeight) / 2 - 10;
-    return { rect, width, height, fit, baseY, narrow };
+    return { rect, width, height, stageW, stageH, fit, baseY, narrow };
   }
 
   function updateMobileMapPanels() {
@@ -427,8 +446,12 @@ window.createTerminalViews = function createTerminalViews(api) {
     const camera=mapDom();
     if(!camera)return;
     const world=camera.querySelector('.map-world');
-    const {width,height,fit,baseY,narrow}=mapMetrics(camera);
+    const {width,height,stageW,stageH,fit,baseY,narrow}=mapMetrics(camera);
     const scale=fit*map.zoom;
+    world.style.width = stageW + 'px';
+    world.style.height = stageH + 'px';
+    world.style.left = `calc(50% - ${stageW / 2}px)`;
+    world.style.top = `calc(50% - ${stageH / 2}px)`;
     world.style.setProperty('--pin-scale',(narrow ? .86 : 1)/scale);
     world.classList.toggle('is-enlarged',map.zoom>1.45);
     const deskEl = app.querySelector('.map-desk');
@@ -442,17 +465,17 @@ window.createTerminalViews = function createTerminalViews(api) {
       deskEl.style.setProperty('--fed-title-track', `${(0.36 + s * 0.18).toFixed(3)}em`);
       world.style.setProperty('--fed-minor-opacity', isFed ? (0.34 + s * 0.66).toFixed(3) : '1');
     }
-    const xMax=Math.max(width*.2,(mapWidth*scale-width)/2+width*.22);
-    const yMax=Math.max(height*.2,(mapHeight*scale-height)/2+height*.22);
-    const panX = narrow ? Math.max(xMax, mapWidth * scale / 2) : xMax;
-    const panY = narrow ? Math.max(yMax, mapHeight * scale / 2) : yMax;
+    const xMax=Math.max(width*.2,(stageW*scale-width)/2+width*.22);
+    const yMax=Math.max(height*.2,(stageH*scale-height)/2+height*.22);
+    const panX = narrow ? Math.max(xMax, stageW * scale / 2) : xMax;
+    const panY = narrow ? Math.max(yMax, stageH * scale / 2) : yMax;
     map.x=Math.max(-panX,Math.min(panX,map.x));
     map.y=Math.max(-panY,Math.min(panY,map.y));
     world.classList.toggle('map-world--smooth',smooth&&motion());
     world.style.transform=`translate3d(${map.x}px,${map.y + baseY}px,0) scale(${scale})`;
     const status=app.querySelector('#mapReadout');
-    const lat = 46.2 + map.y / (mapHeight * scale) * 180;
-    const lon = 118.4 - map.x / (mapWidth * scale) * 360;
+    const lat = 46.2 + map.y / (stageH * scale) * 180;
+    const lon = 118.4 - map.x / (stageW * scale) * 360;
     status.textContent=narrow ? `${map.zoom.toFixed(2)}x` : `LAT ${Math.abs(lat).toFixed(1)}°${lat < 0 ? 'S' : 'N'} // LON ${Math.abs(lon).toFixed(1)}°${lon < 0 ? 'W' : 'E'} // ${map.zoom.toFixed(2)}x`;
     updateBriefing();
     api.syncUv();
@@ -584,12 +607,12 @@ window.createTerminalViews = function createTerminalViews(api) {
   function focusMap(id) {
     const camera=mapDom(), source=mapPoint(id);
     if(!camera||!source)return;
-    const {width,height,fit,narrow}=mapMetrics(camera);
+    const {stageW,stageH,fit}=mapMetrics(camera);
     map.zoom=Math.max(1.18,map.zoom);
     // Mobile focus centers the pin in the safe area established by the camera's baseY.
-    const scale=(narrow ? fit : Math.min(width/mapWidth,height/mapHeight))*map.zoom;
-    map.x=(50-source[0])*mapWidth*scale/100;
-    map.y=(50-source[1])*mapHeight*scale/100;
+    const scale=fit*map.zoom;
+    map.x=(50-source[0])*stageW*scale/100;
+    map.y=(50-source[1])*stageH*scale/100;
     camera.querySelectorAll('[data-map-pin]').forEach(pin=>pin.classList.toggle('is-localized',pin.dataset.mapPin===id));
     applyMapCamera(true);
   }
@@ -627,6 +650,14 @@ window.createTerminalViews = function createTerminalViews(api) {
   function bindMap() {
     const camera=mapDom();
     if(!camera)return;
+    camera.querySelectorAll('.map-art img').forEach(img => {
+      img.addEventListener('load', () => applyMapCamera());
+    });
+    mapObserver?.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      mapObserver = new ResizeObserver(() => applyMapCamera());
+      mapObserver.observe(camera);
+    }
     applyMapCamera();
     revealMapYears();
     updateUv(0,0,false);
@@ -665,7 +696,8 @@ window.createTerminalViews = function createTerminalViews(api) {
       const current=[event.clientX,event.clientY];
       pointers.set(event.pointerId,current);
       if(drag.pin){
-        const bounds=camera.querySelector('.map-world').getBoundingClientRect();
+        const bounds=camera.querySelector('.map-world')?.getBoundingClientRect?.();
+        if (!bounds?.width || !bounds.height) return;
         const percent=v=>Number(Math.max(0,Math.min(100,v)).toFixed(2));
         const x=percent((current[0]-bounds.left)/bounds.width*100),y=percent((current[1]-bounds.top)/bounds.height*100);
         map.coords[map.id]??={};map.coords[map.id][map.selected]=[x,y];
@@ -693,7 +725,8 @@ window.createTerminalViews = function createTerminalViews(api) {
       if(suppressClick){suppressClick=false;return;}
       const pin=event.target.closest('[data-map-pin]');
       if(map.calibrating && event.detail!==0){
-        const rect=camera.querySelector('.map-world').getBoundingClientRect();
+        const rect=camera.querySelector('.map-world')?.getBoundingClientRect?.();
+        if (!rect?.width || !rect.height) return;
         const x=(event.clientX-rect.left)/rect.width*100,y=(event.clientY-rect.top)/rect.height*100;
         if(x<0||x>100||y<0||y>100)return;
         map.coords[map.id]??={};
@@ -701,18 +734,17 @@ window.createTerminalViews = function createTerminalViews(api) {
         updateMap();
         return;
       }
-      if(!pin){
-        const poly=event.target.closest('[data-holo-entity]');
-        if(!poly)return;
-        map.highlighted=poly.dataset.holoEntity;
-        focusMap(map.highlighted);
-        api.openEntity(map.highlighted, map.highlighted==='HM-ACA-0001'&&isWw1Era()?{era:'ww1'}:undefined);
-        return;
-      }
-      pin.focus({preventScroll:true});
-      map.highlighted=pin.dataset.mapPin;
-      focusMap(map.highlighted);
-      api.openEntity(map.highlighted, map.highlighted==='HM-ACA-0001'&&isWw1Era()?{era:'ww1'}:undefined);
+      const targetId = pin?.dataset.mapPin ?? event.target.closest('[data-holo-entity]')?.dataset.holoEntity;
+      if (!targetId) return;
+      pin?.focus({preventScroll:true});
+      map.highlighted = targetId;
+      focusMap(targetId);
+      const openOpts = targetId === 'HM-ACA-0001' && isWw1Era()
+        ? { era: 'ww1' }
+        : targetId === 'HM-ORG-0005' && isColdWar()
+          ? { scenario: 'coldwar' }
+          : undefined;
+      api.openEntity(targetId, openOpts);
     });
     app.querySelector('#mapCalSchool').onchange=event=>{map.selected=event.target.value;refreshCalibration();};
   }
@@ -730,8 +762,8 @@ window.createTerminalViews = function createTerminalViews(api) {
     if(!map.lines || document.body.dataset.stance==='1')secret.setAttribute('clip-path','url(#mapUvSpot)');
     else secret.removeAttribute('clip-path');
     const circle=svg.querySelector('#mapUvSpot circle');
-    const bounds=world.getBoundingClientRect();
-    if(!active||!bounds.width){circle.setAttribute('r','0');return;}
+    const bounds=world.getBoundingClientRect?.();
+    if(!active||!bounds?.width||!bounds.height){circle.setAttribute('r','0');return;}
     circle.setAttribute('cx', (x-bounds.left)/bounds.width*mapWidth);
     circle.setAttribute('cy', (y-bounds.top)/bounds.height*mapHeight);
     circle.setAttribute('r', 120/bounds.width*mapWidth);
@@ -744,21 +776,73 @@ window.createTerminalViews = function createTerminalViews(api) {
     [1037,'叶至明担任领导人','HM-EVT-0032'],
     [1038,'砺铁秘密协定曝光','HM-EVT-0033']
   ];
-  const caseALayout = [
-    [4.5,7,-1.7], [27.5,6.5,1.1], [50.5,5.5,-.9], [76.5,7,1.4],
-    [5.5,54,1.2], [28.5,55,-1.3], [52.5,54,.9], [76,53.5,-1.5]
-  ];
+
   const mergedTopicMap = {
     'HM-TOP-0031':'HM-ACA-0001','HM-TOP-0032':'HM-ACA-0002','HM-TOP-0033':'HM-ACA-0003',
     'HM-TOP-0034':'HM-ACA-0004','HM-TOP-0035':'HM-ACA-0006','HM-TOP-0036':'HM-ACA-0005',
     'HM-TOP-0037':'HM-ACA-0010','HM-TOP-0038':'HM-ACA-0011','HM-TOP-0039':'HM-ACA-0009'
   };
-  const cases=[
-    {label:'砺铁密约',ids:['HM-ACA-0001','HM-ACA-0002','HM-TOP-0046',chronoId,'HM-ACA-0003','HM-ACA-0004','HM-ACA-0005','HM-ACA-0006']},
-    {label:'北境格局',ids:['HM-ORG-0003','HM-ORG-0004','HM-ORG-0005','HM-ORG-0001','HM-ORG-0002','HM-ORG-0006','HM-ORG-0008','HM-ACA-0009','HM-ACA-0011','HM-TOP-0040','HM-TOP-0041','HM-TOP-0042','HM-TOP-0043','HM-TOP-0044','HM-ACA-0007','HM-ACA-0008','HM-ACA-0010','HM-ORG-0007']}
+  const caseLayouts = [
+    {
+      'HM-ORG-0003': [1.8, 5, -1.2], 'HM-ORG-0002': [19.8, 6, 0.9],
+      'HM-ACA-0004': [1.8, 36, 1.1], 'HM-ACA-0005': [19.8, 37, -1.0],
+      'HM-ORG-0008': [1.8, 67, -0.8], 'HM-ACA-0006': [19.8, 68, 1.3],
+      'HM-ACA-0010': [41.2, 5, 0.6], 'HM-TOP-0046': [40.0, 35, -0.9],
+      'HM-TOP-0044': [41.2, 68, 1.0],
+      'HM-ORG-0004': [62.6, 5, -1.1], 'HM-ACA-0011': [80.6, 6, 1.2],
+      'HM-ACA-0003': [62.6, 36, 0.8], 'HM-ACA-0002': [80.6, 37, -1.3],
+      'HM-ORG-0006': [62.6, 67, -0.9], 'HM-ACA-0001': [80.6, 68, 1.1]
+    },
+    {
+      'HM-TOP-0043': [3.0, 10, -1.4], 'HM-TOP-0040': [23.0, 7, 1.0],
+      'HM-TOP-0041': [3.0, 54, 1.2], 'HM-TOP-0042': [23.0, 56, -0.9],
+      'HM-ORG-0005': [44.5, 12, -0.7], 'HM-ACA-0009': [44.5, 53, 0.9],
+      'HM-ACA-0011': [76.0, 32, -1.3]
+    },
+    {
+      'HM-ORG-0007': [40.0, 7, 0],
+      'HM-ACA-0008': [8.0, 26, -1.3], 'HM-ACA-0007': [72.0, 26, 1.3],
+      'HM-TOP-0044': [22.0, 56, 0.8], 'HM-ACA-0010': [58.0, 56, -0.8]
+    }
   ];
-  const evidence={preset:0,lamp:true,lines:true,positions:[{},{}],z:0,extra:[],selected:'',mouseX:720,mouseY:460};
-  const evidenceIds=()=>evidence.preset ? [...cases[1].ids,...evidence.extra] : cases[0].ids;
+  const caseALinks = [
+    ['HM-ORG-0003', 'HM-ACA-0004', '高校联盟主导'],
+    ['HM-ORG-0003', 'HM-ACA-0005', '军事成员'],
+    ['HM-ORG-0002', 'HM-ACA-0004', '亲砺锋协作'],
+    ['HM-ACA-0004', 'HM-TOP-0046', '774-29 原件', '秘密'],
+    ['HM-ACA-0004', 'HM-ACA-0005', '秘密协定 / 暗中援助', '秘密'],
+    ['HM-ACA-0005', 'HM-ACA-0003', '1038 边界救助与曝光', '秘密'],
+    ['HM-ACA-0004', 'HM-ORG-0008', '高压托管支持'],
+    ['HM-ACA-0010', 'HM-TOP-0044', '中立走廊缓冲'],
+    ['HM-ORG-0004', 'HM-ACA-0002', '同盟核心'],
+    ['HM-ORG-0004', 'HM-ACA-0011', '战时盟友'],
+    ['HM-ACA-0002', 'HM-ORG-0006', '1036 学生线合作'],
+    ['HM-ORG-0008', 'HM-ORG-0006', '乌尔斯清障对抗']
+  ];
+  const caseBLinks = [
+    ['HM-ORG-0005', 'HM-ACA-0009', '联约核心成员'],
+    ['HM-ORG-0005', 'HM-TOP-0040', '齐尔曼事件发起校'],
+    ['HM-ORG-0005', 'HM-TOP-0043', '西北联约成员'],
+    ['HM-ORG-0005', 'HM-TOP-0041', '西北联约成员'],
+    ['HM-ORG-0005', 'HM-TOP-0042', '西北联约成员'],
+    ['HM-ACA-0009', 'HM-TOP-0040', '西扩停战与转和'],
+    ['HM-ACA-0009', 'HM-ACA-0011', '东线摩擦 / 东扩对峙', '秘密'],
+    ['HM-ORG-0005', 'HM-ACA-0011', '东线防务警戒']
+  ];
+  const caseCLinks = [
+    ['HM-ORG-0007', 'HM-ACA-0008', '联邦直属学院'],
+    ['HM-ORG-0007', 'HM-ACA-0007', '联邦直属 · 治安防卫'],
+    ['HM-ORG-0007', 'HM-TOP-0044', '中央驻地 · 阿伦多中央区'],
+    ['HM-ORG-0007', 'HM-ACA-0010', '协商并入核心直辖区'],
+    ['HM-ACA-0010', 'HM-TOP-0044', '原中立走廊纽带']
+  ];
+  const cases = [
+    { label:'砺铁密约', links:caseALinks, zones:['高校联盟', '中立缓冲走廊', '学院同盟'] },
+    { label:'北境格局', links:caseBLinks, zones:['联约合作圈 // WEST PACT CLUSTER', '东线对峙 // NORTHPORT'] },
+    { label:'未来联邦', links:caseCLinks, zones:['公衡学院', '联邦中枢', '守望学院'] }
+  ].map((item, index)=>({...item, ids:Object.keys(caseLayouts[index])}));
+  const evidence={preset:0,lamp:true,lines:true,positions:[{},{},{}],z:0,extra:[],selected:'',mouseX:720,mouseY:460};
+  const evidenceIds=()=>[...cases[evidence.preset].ids,...evidence.extra];
   const desk=()=>app.querySelector('.evidence-field');
   const positions=()=>evidence.positions[evidence.preset];
   const evidenceTarget=id=>{
@@ -782,11 +866,12 @@ window.createTerminalViews = function createTerminalViews(api) {
       <div>${chronoEvents.map(([year,label,eventId])=>`<button type="button" class="chrono-row" data-open="${eventId}"><span class="chrono-yr">${year}</span><span class="chrono-ev-title">${label}</span></button>`).join('')}</div>
       ${deskRedaction(read('HM-EVT-0033'))}</div></article>`;
     const footer=`<div class="folder-footer"><span class="folder-code-mini">${id}</span><button type="button" class="open-dossier-btn" data-open="${id}">摊开卷宗</button></div>`;
+    const faction=evidence.preset===2&&id==='HM-TOP-0044'?'中央驻地 · 阿伦多中央区':item.camp || item.dateLabel || '';
     const intel=`<p class="folder-intel" data-evidence-intel="${id}">${richText(api.stanceFor(item).text)}</p>`;
     if(treaty) return `${start}${pin}<div class="treaty-body"><i class="treaty-crease" aria-hidden="true"></i><span class="crimson-stamp">CONFIDENTIAL</span><h2 class="folder-name">${title}</h2>
       ${intel}${deskRedaction(item)}${footer}</div></article>`;
     return `${start}<i class="folder-tab" aria-hidden="true">${id}</i><div class="folder-body"><i class="tape-strip" aria-hidden="true"></i>${pin}
-      <header class="folder-header"><div class="emblem-frame">${item.image?assetFrame(item.image,''):''}</div><div class="folder-title-wrap"><div class="folder-faction">${h(item.camp || item.dateLabel || '')}</div><h2 class="folder-name">${h(title)}</h2></div></header>
+      <header class="folder-header"><div class="emblem-frame">${item.image?assetFrame(item.image,''):''}</div><div class="folder-title-wrap"><div class="folder-faction">${h(faction)}</div><h2 class="folder-name">${h(title)}</h2></div></header>
       ${intel}${deskRedaction(item)}${footer}</div></article>`;
   }
   function trackDeskPointer(x,y) {
@@ -804,10 +889,11 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
   function evidenceDesk() {
     return `<section class="space-shell evidence-shell">
-      <div class="space-bar desk-toolbar" role="group" aria-label="案卷">${cases.map((item,index)=>choose(`案卷 ${index?'B':'A'} · ${item.label}`,'case-preset',index,evidence.preset===index)).join('')}
+      <div class="space-bar desk-toolbar" role="group" aria-label="案卷">${cases.map((item,index)=>choose(`案卷 ${['A', 'B', 'C'][index]} · ${item.label}`,'case-preset',index,evidence.preset===index)).join('')}
       ${choose(evidence.lamp?'全局照明':'暗室台灯','case-lamp','',evidence.lamp)}${choose('关系红线','case-lines','',evidence.lines)}${choose('复位桌面','case-reset','',false)}</div>
       <div class="desk-ruler-top" aria-hidden="true"><span>SYS 774-29 // DESK 03</span><span>ARCHIVE LEVEL 3</span></div><div class="desk-ruler-left" aria-hidden="true"></div>
-      <div class="evidence-scroll desk-viewport"><div class="evidence-field desk-canvas${evidence.preset===0?' case-a':''}${evidence.lamp?' evidence-field--lamp':''}" role="region" aria-label="可拖动的卷宗桌面">
+      <div class="evidence-scroll desk-viewport"><div class="evidence-field desk-canvas case-${['a', 'b', 'c'][evidence.preset]}${evidence.lamp?' evidence-field--lamp':''}" role="region" aria-label="可拖动的卷宗桌面">
+        <div class="desk-zones" aria-hidden="true">${cases[evidence.preset].zones.map(zone=>`<span>${h(zone)}</span>`).join('')}</div>
         <div class="desk-etched-mark" aria-hidden="true"><b class="big-cn">寒芒终尽</b><span class="sub-en">THE LAST COLD GLEAM // DESK 03</span></div><svg class="evidence-wires yarn-svg-layer" aria-hidden="true"></svg>${evidenceIds().map(evidenceCard).join('')}</div></div>
         <div class="cold-lamp-overlay" aria-hidden="true"></div>
         <div class="desk-bottom-hud"><span>DRAG CARDS TO INSPECT // DOUBLE-CLICK TO OPEN BINDER // HOLD RIGHT-CLICK OR UV-365 TO REVEAL</span><output></output></div></section>`;
@@ -827,33 +913,33 @@ window.createTerminalViews = function createTerminalViews(api) {
     const field=desk();
     if(!field)return;
     field.classList.toggle('evidence-field--return',animate&&motion());
-    const cards=[...field.querySelectorAll('[data-evidence-card]')];
-    if(evidence.preset===0){
-      cards.forEach((card,index)=>{
-        const [x,y,angle]=caseALayout[index];
-        card.style.setProperty('--rest-angle',angle+'deg');
-        const state=positions()[card.dataset.evidenceCard] ?? {x:x*field.offsetWidth/100,y:y*field.offsetHeight/100,z:index};
-        positionCard(field,card,state);
-      });
-      drawWires();
-      return;
-    }
-    const cols=Math.max(1, Math.min(6, Math.floor(field.offsetWidth / 305)));
-    const lanes=Array.from({length:cols},(_,i)=>72+[0,18,8,24,15,30][i]);
-    const initial=cards.map((card,i)=>{
-      const lane=lanes.indexOf(Math.min(...lanes)), y=lanes[lane];
-      lanes[lane]+=card.offsetHeight+14+[0,8,4,10,2][i%5];
-      return {lane,y};
-    });
-    field.style.height=`${Math.max(field.parentElement.clientHeight, Math.max(...lanes) + 16)}px`;
-    const spacing=(field.offsetWidth-28)/cols;
-    cards.forEach((card,i)=>{
+    const layout=caseLayouts[evidence.preset];
+    const viewportHeight=field.parentElement?.clientHeight ?? 0;
+    const baseHeight=Math.max(viewportHeight,evidence.preset===0?820:620);
+    const width=field.offsetWidth;
+    const cards=[...field.querySelectorAll('[data-evidence-card]')].map((card,z)=>{
       const id=card.dataset.evidenceCard;
-      card.style.setProperty('--rest-angle',[-1.7,.7,-1.1,1.5,.3,-.8,1.3][i%7]+'deg');
-      const slack=Math.max(0,spacing-card.offsetWidth-14);
-      const state=positions()[id]??={x:14+initial[i].lane*spacing+slack*[.22,.81,.36,.63,.1][i%5],y:initial[i].y,z:0};
-      positionCard(field,card,state);
+      const [x,y,angle]=layout[id] ?? [3,100,0];
+      card.style.setProperty('--rest-angle',angle+'deg');
+      return {card,id,x:x*width/100,y:y*baseHeight/100,z,extra:!layout[id]};
+    }).sort((a,b)=>a.y-b.y);
+    const placed=[];
+    let maxCardBottom=0;
+    cards.forEach(entry=>{
+      const {card,id,x,z,extra}=entry;
+      let y=extra ? Math.max(baseHeight,maxCardBottom+32) : entry.y;
+      // Keep the listed coordinates wherever the measured cards leave enough clearance.
+      for(const previous of placed){
+        if(x<previous.x+previous.card.offsetWidth+12 && x+card.offsetWidth+12>previous.x){
+          y=Math.max(y,previous.y+previous.card.offsetHeight+16);
+        }
+      }
+      placed.push({...entry,y});
+      maxCardBottom=Math.max(maxCardBottom,y+card.offsetHeight,(positions()[id]?.y ?? 0)+card.offsetHeight);
     });
+    const height=`${Math.ceil(Math.max(baseHeight,maxCardBottom+32))}px`;
+    if(field.style.height!==height)field.style.height=height;
+    placed.forEach(({card,id,x,y,z})=>positionCard(field,card,positions()[id] ?? {x,y,z}));
     drawWires();
   }
   function drawWires() {
@@ -861,22 +947,17 @@ window.createTerminalViews = function createTerminalViews(api) {
     if(!field)return;
     const svg=field.querySelector('.evidence-wires');
     const cards=new Map([...field.querySelectorAll('[data-evidence-card]')].map(card=>[card.dataset.evidenceCard,card]));
-    const caseALinks=[
-      ['HM-ACA-0001','HM-ACA-0002','学生线合作'],
-      ['HM-ACA-0004','HM-TOP-0046','774-29 原件','秘密'],
-      ['HM-ACA-0004','HM-ACA-0005','秘密协定 / 暗中援助','秘密'],
-      ['HM-ACA-0005','HM-ACA-0003','1038 边界救助冲突'],
-      ['HM-ACA-0004','HM-ACA-0006','高校联盟内部渗透']
-    ].map(([fromId,toId,relationType,visibility])=>({archiveId:fromId+'_'+toId,fromId,toId,relationType,visibility}));
-    const relations=evidence.lines?(evidence.preset?data.relations:caseALinks).filter(row=>cards.has(row.fromId)&&cards.has(row.toId)):[];
-    const bounds = field.getBoundingClientRect();
+    const relations=evidence.lines?cases[evidence.preset].links
+      .filter(([fromId,toId])=>cards.has(fromId)&&cards.has(toId))
+      .map(([fromId,toId,relationType,visibility])=>({archiveId:fromId+'_'+toId,fromId,toId,relationType,visibility})):[];
+    const bounds=field.getBoundingClientRect?.();
     svg.setAttribute('viewBox',`0 0 ${field.clientWidth} ${field.clientHeight}`);
-    const anchors = new Map();
-    if (relations.length) cards.forEach((card, id) => {
-      const pin = card.querySelector('.pushpin').getBoundingClientRect();
-      anchors.set(id, [pin.left + pin.width / 2 - bounds.left, pin.top + pin.height / 2 - bounds.top]);
+    const anchors=new Map();
+    if(bounds&&relations.length)cards.forEach((card,id)=>{
+      const pin=card.querySelector('.pushpin')?.getBoundingClientRect?.();
+      if(pin)anchors.set(id,[pin.left+pin.width/2-bounds.left,pin.top+pin.height/2-bounds.top]);
     });
-    svg.innerHTML=relations.map(row=>{
+    svg.innerHTML=relations.filter(row=>anchors.has(row.fromId)&&anchors.has(row.toId)).map(row=>{
       const [x1,y1]=anchors.get(row.fromId),[x2,y2]=anchors.get(row.toId);
       const sag=Math.min(72,Math.max(24,Math.hypot(x2-x1,y2-y1)*.14));
       const x=(x1+x2)/2,y=(y1+y2)/2+sag;
@@ -953,36 +1034,60 @@ window.createTerminalViews = function createTerminalViews(api) {
 
   const blade={tab:'schools',group:0,selected:'HM-ACA-0001',galleryId:'HM-ACA-0001',galleryIndex:{}};
   const galleryIds=Object.keys(manifest.academyGalleries);
-  const groups=[data.academies.slice(0,6),data.academies.slice(6)];
+  const groups = [
+    ['HM-ACA-0001', 'HM-ACA-0002', 'HM-ACA-0003', 'HM-ACA-0004', 'HM-ACA-0005', 'HM-ACA-0006'],
+    ['HM-ACA-0009', 'HM-TOP-0043', 'HM-TOP-0040', 'HM-TOP-0041', 'HM-TOP-0042'],
+    ['HM-ACA-0010', 'HM-ACA-0011', 'HM-ACA-0008', 'HM-ACA-0007']
+  ].map(ids => ids.map(read).filter(Boolean));
+  const bladeRoleTag = {
+    'HM-ACA-0010': { text: '中立独立强校', tone: 'verified' },
+    'HM-ACA-0011': { text: '东线独立强校', tone: 'verified' },
+    'HM-ACA-0008': { text: '未来联邦直属', tone: 'conditional' },
+    'HM-ACA-0007': { text: '未来联邦直属', tone: 'conditional' }
+  };
   function bladeSchool(school) {
     const id=school.archiveId;
+    const role = bladeRoleTag[id];
+    const issues = school.issues?.length ? school.issues : school.paragraphs?.length ? school.paragraphs : [school.summary];
+    const mapLink = mapPoint(id) ? navButton('沙盘定位','war-map',id) : navButton('沙盘定位 · 联约','war-map','HM-ORG-0005');
     const gallery=manifest.academyGalleries[id];
     const people=data.people.filter(p=>p.affiliation===school.name || id==='HM-ACA-0001' && p.affiliation==='乌尔斯联合阵线');
     return `<div class="blade-content blade-school slice-expanded">
       ${school.image ? assetFrame(school.image, '', { slot: 'blade-watermark slice-watermark' }) : ''}
       <div class="blade-content__inner">${assetFrame(school.image,school.name,{slot:'school-standard'})}<span class="file-no">${id}</span><h2>${h(school.name)}</h2>
-      <div class="ice-badges">${stamp(school.camp,'verified')}${formal(school)}${stamp(school.archiveStatus,school.playable===false?'conditional':'verified')}</div>
+      <div class="ice-badges">${role ? stamp(role.text,role.tone) : ''}${stamp(school.camp || '联合自卫公约','verified')}${formal(school)}${stamp(school.archiveStatus || '西北联约四校 · 学生会体制',school.playable===false?'conditional':'verified')}</div>
       <p class="blade-government">${h(school.summary)}</p>${stancePanel(school,false,true)}
-      <div class="space-actions">${navButton('沙盘定位','war-map',id)}${navButton('证物台定位','evidence-desk',id)}
+      <div class="space-actions">${mapLink}${navButton('证物台定位','evidence-desk',id)}
       ${academyEquipmentButton(school)}${openButton('展开完整档案',id)}</div></div>
-      <aside class="blade-intel"><h3>核心议题</h3><ol>${(school.issues?.length?school.issues:[school.summary]).slice(0,3).map(x=>`<li>${h(x)}</li>`).join('')}</ol>
+      <aside class="blade-intel"><h3>核心议题</h3><ol>${issues.slice(0,3).map(x=>`<li>${h(x)}</li>`).join('')}</ol>
       ${people.length?`<h3>关联人物</h3><div class="space-actions">${people.map(p=>openButton(h(p.name)+(p.narrativeScope?.includes('路线')?' · 路线':''),p.archiveId)).join('')}</div>`:''}
       ${gallery?`<button class="group-preview" data-gallery-optics="${id}">${assetFrame(gallery[0].src,gallery[0].title,{slot:'group-thumb'})}<span>学院群像 · ${gallery.length} 图 ↗</span></button>`:''}</aside></div>`;
   }
   function bladeGallery(school) {
     const gallery=manifest.academyGalleries[school.archiveId], index=blade.galleryIndex[school.archiveId]??0;
     const image=gallery[index],label=image.label??image.title;
+    const isUlrs=school.archiveId==='HM-ACA-0001';
+    const title=isUlrs?'乌尔斯艺术学院':school.name;
+    const subtitle=isUlrs?'学生群像 · 艺术学院时期':label;
     return `<div class="blade-content blade-content--gallery slice-expanded" data-aspect="${image.width>=image.height?'wide':'tall'}">${assetFrame(image.src,label,{slot:'blade-portrait',original:true,eager:true})}
-      <div class="blade-gallery-caption"><span class="file-no">${school.archiveId} · ${index+1}/${gallery.length}</span><h2>${h(school.name)}</h2><p>${h(label)}</p>
+      <div class="blade-gallery-caption"><span class="file-no">${school.archiveId} · ${index+1}/${gallery.length}</span><h2>${h(title)}</h2><p>${h(subtitle)}</p>
       <div class="space-actions">${gallery.length>1?gallery.map((photo,i)=>choose(`第 ${i+1} 张`,'blade-photo',i,i===index)).join(''):''}
       <button type="button" class="sys-button" data-gallery-optics="${school.archiveId}">阅片台无裁切看原图</button>${openButton('展开学院档案',school.archiveId)}</div></div></div>`;
   }
-  const factionColors = ['#AB4D53','#7E708E','#738F9F','#B18B54','#A55A43','#839C88','#647EAB','#B39474','#7297A2','#93937A','#73658C'];
+  const factionColorById = {
+    'HM-ACA-0001': '#AB4D53', 'HM-ACA-0002': '#7E708E', 'HM-ACA-0003': '#738F9F',
+    'HM-ACA-0004': '#B18B54', 'HM-ACA-0005': '#A55A43', 'HM-ACA-0006': '#839C88',
+    'HM-ACA-0007': '#647EAB', 'HM-ACA-0008': '#B39474', 'HM-ACA-0009': '#7297A2',
+    'HM-ACA-0010': '#93937A', 'HM-ACA-0011': '#73658C',
+    'HM-TOP-0043': '#648695', 'HM-TOP-0040': '#6A8C9A', 'HM-TOP-0041': '#5E808E', 'HM-TOP-0042': '#608493'
+  };
   function slices(records,selected,mode,content) {
-    return `<div class="blade-slices slices-gallery has-active" tabindex="0" aria-label="刀锋阵列，左右方向键切换">${records.map(school=>{
+    return `<div class="blade-slices slices-gallery has-active" tabindex="0" aria-label="刀锋阵列，左右方向键切换">${records.map((school,index)=>{
       const id=school.archiveId,active=selected===id;
-      return `<article class="blade-slice${active?' blade-slice--active is-active':''}" data-blade-id="${id}" tabindex="-1" style="--faction-color:${factionColors[data.academies.indexOf(school)]}"><i class="slice-razor-top"></i><i class="slice-razor-bottom"></i><i class="slice-glow-wash"></i>
-        <button type="button" class="blade-handle slice-collapsed" data-space="${mode}" data-value="${id}" aria-expanded="${active}"><small class="slice-v-code">${String(data.academies.indexOf(school)+1).padStart(2,"0")} // ${id}</small><span class="slice-v-title">${h(school.name)}</span>${assetFrame(school.image,"",{slot:"blade-insignia slice-mini-emblem"})}</button>
+      const num = String(index + 1).padStart(2, '0');
+      const role = mode==='blade-school' ? bladeRoleTag[id] : null;
+      return `<article class="blade-slice${active?' blade-slice--active is-active':''}" data-blade-id="${id}" tabindex="-1" style="--faction-color:${factionColorById[id]}"><i class="slice-razor-top"></i><i class="slice-razor-bottom"></i><i class="slice-glow-wash"></i>
+        <button type="button" class="blade-handle slice-collapsed" data-space="${mode}" data-value="${id}" aria-expanded="${active}"><small class="slice-v-code">${num} // ${id}</small>${role ? `<em class="slice-v-role${role.tone==='conditional'?' is-conditional':''}">${role.text}</em>` : ''}<span class="slice-v-title">${h(mode==='blade-gallery'&&id==='HM-ACA-0001'?'乌尔斯艺术学院':school.name)}</span>${assetFrame(school.image,"",{slot:"blade-insignia slice-mini-emblem"})}</button>
         ${active?content(school):''}</article>`;
     }).join('')}</div>`;
   }
@@ -999,7 +1104,7 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
   function bladeArray() {
     return `<section class="space-shell blade-shell">
-      <div class="space-bar" role="group" aria-label="刀锋阵列分类">${choose('核心六校 (01–06)','blade-group',0,blade.tab==='schools' && blade.group===0)}${choose('北境与自治五校 (07–11)','blade-group',1,blade.tab==='schools' && blade.group===1)}
+      <div class="space-bar" role="group" aria-label="刀锋阵列分类">${['核心六校 (6 校)', '北境与联约五校 (5 校)', '独立强校与联邦直属 (4 校)'].map((label,index)=>choose(label,'blade-group',index,blade.tab==='schools' && blade.group===index)).join('')}
       ${choose('学院群像 (9 校 13 图)','blade-tab','gallery',blade.tab==='gallery')}${choose('人物档案 (12)','blade-tab','people',blade.tab==='people')}</div>
       ${blade.tab==='schools'?`${slices(groups[blade.group],blade.selected,'blade-school',bladeSchool)}`:blade.tab==='gallery'?slices(galleryIds.map(read),blade.galleryId,'blade-gallery',bladeGallery):peopleArray()}</section>`;
   }
@@ -1028,8 +1133,17 @@ window.createTerminalViews = function createTerminalViews(api) {
     api.syncUv();
   }
   function bindBlade() {
+    if (typeof window.innerWidth === 'number' && window.innerWidth <= 768) {
+      const bar = app.querySelector('.blade-shell > .space-bar');
+      const active = bar?.querySelector?.('[aria-pressed="true"]');
+      const barRect = bar?.getBoundingClientRect?.();
+      const activeRect = active?.getBoundingClientRect?.();
+      if (barRect && activeRect && (activeRect.left < barRect.left || activeRect.right > barRect.right)) {
+        active.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+      }
+    }
     const row=app.querySelector('.blade-slices');
-    if(!row||!window.matchMedia('(hover: hover) and (pointer: fine)').matches)return;
+    if(!row||!window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)return;
     let timer;
     row.addEventListener('pointerover',event=>{
       const handle=event.target.closest('[data-space=blade-school]');
@@ -1047,6 +1161,7 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
   function bind(view) {
     if(view!=='evidence-desk')evidenceObserver?.disconnect();
+    if(view!=='war-map')mapObserver?.disconnect();
     if(view==='history-ice')bindIce();
     if(view==='war-map')bindMap();
     if(view==='evidence-desk')bindEvidence();
@@ -1075,6 +1190,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     }
     if(view==='blade-array'&&event.target.closest('.blade-slices')&&offset?.[0]){
       const gallery=blade.tab==='gallery',ids=gallery?galleryIds:groups[blade.group].map(item=>item.archiveId);
+      if (!ids.length) return false;
       const current=ids.indexOf(gallery?blade.galleryId:blade.selected);
       selectBlade(gallery?'blade-gallery':'blade-school',ids[(current+ids.length+offset[0])%ids.length]);return true;
     }
@@ -1086,7 +1202,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     const optics=event.target.closest('[data-gallery-optics]');
     if(optics){
       const id=optics.dataset.galleryOptics;
-      const images=manifest.academyGalleries[id].map(photo=>({src:photo.src,title:photo.label??photo.title}));
+      const images=manifest.academyGalleries[id].map(photo=>({src:photo.src,title:id==='HM-ACA-0001'?'乌尔斯艺术学院 · 学生群像（艺术学院时期）':photo.label??photo.title}));
       optics.focus({preventScroll:true});api.openOptics({images,appearance:'none',initialIndex:blade.galleryIndex[id]??0});return true;
     }
     const button=event.target.closest('[data-space]');
@@ -1135,13 +1251,22 @@ window.createTerminalViews = function createTerminalViews(api) {
       case 'map-reset':Object.assign(map,{zoom:1,x:0,y:0});applyMapCamera(true);break;
       case 'map-calibrate':map.calibrating=!map.calibrating;updateMap();break;
       case 'map-copy':copyMap();break;
-      case 'case-preset':evidence.preset=Number(value);rerenderButton();break;
+      case 'case-preset':evidence.preset=Number(value);evidence.extra=[];evidence.selected='';rerenderButton();break;
       case 'case-lamp':evidence.lamp=!evidence.lamp;desk().classList.toggle('evidence-field--lamp',evidence.lamp);
         button.textContent=evidence.lamp?'全局照明':'暗室台灯';button.setAttribute('aria-pressed',String(evidence.lamp));updateDeskHud();break;
       case 'case-lines':evidence.lines=!evidence.lines;button.setAttribute('aria-pressed',String(evidence.lines));drawWires();break;
       case 'case-reset':evidence.positions[evidence.preset]={};layoutEvidence(true);break;
       case 'blade-tab':blade.tab=value;rerenderButton();break;
-      case 'blade-group':blade.tab='schools';blade.group=Number(value);blade.selected=groups[blade.group][0].archiveId;rerenderButton();break;
+      case 'blade-group': {
+        const groupIndex = Number(value);
+        const firstSchool = groups[groupIndex]?.[0];
+        if (!firstSchool) return false;
+        blade.tab = 'schools';
+        blade.group = groupIndex;
+        blade.selected = firstSchool.archiveId;
+        rerenderButton();
+        break;
+      }
       case 'blade-school':
       case 'blade-gallery':selectBlade(key,value);break;
       case 'blade-photo':blade.galleryIndex[blade.galleryId]=Number(value);rerenderButton();break;
@@ -1173,14 +1298,20 @@ window.createTerminalViews = function createTerminalViews(api) {
     }
     if(view==='evidence-desk'){
       const target=evidenceTarget(id);
-      evidence.preset=cases[0].ids.includes(target)?0:1;
-      if(!evidenceIds().includes(target)&&item)evidence.extra.push(target);
+      const preset=cases.findIndex(c=>c.ids.includes(target));
+      if(preset!==-1)evidence.preset=preset;
+      evidence.extra=preset===-1&&item?[target]:[];
       evidence.selected=target;
     }
     if(view==='blade-array'){
+      const groupIndex = groups.findIndex(group => group.some(entry => entry.archiveId === id));
       if(item?.entityType==='person')blade.tab='people';
       else if(id.startsWith('gallery:')){blade.tab='gallery';blade.galleryId=id.slice(8);}
-      else if(item?.entityType==='academy'){blade.tab='schools';blade.group=groups[0].includes(item)?0:1;blade.selected=id;}
+      else if (groupIndex !== -1) {
+        blade.tab = 'schools';
+        blade.group = groupIndex;
+        blade.selected = id;
+      }
     }
   }
   function locate(view,id) {
@@ -1202,7 +1333,9 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
   function resetView(view) {
     evidenceObserver?.disconnect();
+    mapObserver?.disconnect();
     stopPlayback();
+    if(view==='evidence-desk'){evidence.extra=[];evidence.selected='';}
     if (view === 'history-ice') Object.assign(ice, { mode: 'spatial', era: 0, depth: 0 });
   }
   return {renders,bind,click,key,prepare,locate,resetView,updateUv,updateBriefing,trackDeskPointer,resize(){applyMapCamera();layoutEvidence();}};
