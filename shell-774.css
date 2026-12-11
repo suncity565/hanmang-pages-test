@@ -858,12 +858,23 @@ body.mode-spatial {
       right: 16px;
       z-index: 100;
       display: grid;
-      grid-template-columns: 190px 300px 1fr;
+      grid-template-columns: 206px 348px 1fr;
       min-height: 92px;
       clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
       background: rgba(11, 15, 20, 0.94);
       border: 1px solid var(--border-steel);
       transition: right 0.28s ease;
+    }
+    body.mode-spatial .map-timeline-deck.is-conditional-timeline .big-year-num {
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      color: #8FD0FF;
+      line-height: 1.2;
+    }
+    body.mode-spatial .map-timeline-deck.is-conditional-timeline .alondo-era {
+      color: #D7B47B;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
     }
 
     body.mode-spatial:has(#inspector.open) .map-stage .map-timeline-deck { right: 416px; }
@@ -2749,6 +2760,151 @@ body.mode-spatial .map-holo-annotations .holo-ridge-label {
   paint-order:stroke;
   stroke:#06080B;
   stroke-width:4.5px;
+}
+body.mode-spatial .map-holo-annotations .holo-label--fed-core {
+  fill:#B9E3FF;
+  stroke:#061220;
+}
+body.mode-spatial .map-holo-annotations .holo-label--crisis {
+  fill:#FF9CA0;
+  stroke:#1D0709;
+}
+body.mode-spatial .map-holo-annotations .holo-label--pact {
+  fill:#9AD5FF;
+  stroke:#05101B;
+}
+body.mode-spatial .map-holo-annotations .holo-label--alliance {
+  fill:#DCE4EC;
+  stroke:#07090C;
+}
+body.mode-spatial .map-holo-annotations.is-fed-lod .holo-label-node.is-minor {
+  opacity:var(--fed-minor-opacity, 0.34);
+  transition:opacity .16s linear;
+}
+body.mode-spatial .map-holo-annotations.is-fed-lod .holo-label-node.is-north-seven {
+  opacity:calc(var(--fed-minor-opacity, 0.34) * 0.85 + 0.15);
+  transition:opacity .16s linear;
+}
+
+/* Federation Macro Holographic Title (anchored inside .map-world pan/zoom canvas with LOD zoom fade) */
+body.mode-spatial .map-world .fed-macro-title {
+  position:absolute;
+  top:50.5%;
+  left:49.5%;
+  transform:translate(-50%, -50%) scale(var(--fed-title-scale, 1));
+  opacity:0;
+  display:none;
+  pointer-events:none;
+  user-select:none;
+  z-index:15;
+  text-align:center;
+  will-change:opacity, transform;
+  transition:opacity .14s ease-out, transform .18s ease-out;
+}
+body.mode-spatial .map-desk.is-federation .map-world .fed-macro-title {
+  display:block;
+  opacity:var(--fed-title-opacity, 0.92);
+}
+body.mode-spatial .map-world .fed-macro-cn {
+  font-family:var(--font-serif);
+  font-size:116px;
+  font-weight:900;
+  letter-spacing:var(--fed-title-track, 0.36em);
+  padding-left:var(--fed-title-track, 0.36em);
+  color:rgba(236, 246, 255, 0.96);
+  text-shadow:
+    0 0 64px rgba(88, 178, 248, 0.65),
+    0 0 22px rgba(190, 232, 255, 0.50),
+    0 6px 28px rgba(4, 8, 14, 0.94);
+  white-space:nowrap;
+}
+body.mode-spatial .map-world .fed-macro-en {
+  margin-top:18px;
+  font-family:var(--font-mono);
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:0.46em;
+  padding-left:0.46em;
+  color:rgba(156, 212, 252, 0.90);
+  text-shadow:
+    0 0 32px rgba(86, 172, 244, 0.58),
+    0 4px 18px rgba(4, 8, 14, 0.94);
+  white-space:nowrap;
+}
+
+/* Scenario Tactical Legend Pill */
+body.mode-spatial .map-scenario-legend {
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:88;
+  max-width:340px;
+  padding:10px 13px;
+  background:rgba(10, 14, 20, 0.90);
+  backdrop-filter:blur(10px);
+  border:1px solid #2A3542;
+  border-left:3px solid #56A3F5;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-family:var(--font-mono);
+  font-size:10.5px;
+  color:var(--text-silver);
+  pointer-events:none;
+  transition:right .28s ease;
+}
+body.mode-spatial:has(#inspector.open) .map-stage .map-scenario-legend { right:416px; }
+body.mode-spatial .map-scenario-legend strong {
+  font-size:11px;
+  letter-spacing:.08em;
+  color:#EAF4FF;
+  margin-bottom:2px;
+}
+body.mode-spatial .map-scenario-legend .leg-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#B6C6D6;
+  line-height:1.35;
+}
+body.mode-spatial .map-scenario-legend .leg-item i {
+  width:11px;
+  height:11px;
+  flex-shrink:0;
+  border:1px solid rgba(220,226,232,.45);
+}
+body.mode-spatial .layer-panel {
+  max-height:calc(100% - 134px);
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+body.mode-spatial #app .map-pin--pact-expanded {
+  width:50px;
+  height:50px;
+  border-color:#74C2F8;
+  box-shadow:0 0 18px rgba(86, 178, 245, 0.45), 0 6px 18px rgba(0,0,0,.85);
+}
+body.mode-spatial #app .map-pin--pact-expanded .map-pin-image {
+  width:40px;
+  height:40px;
+}
+body.mode-spatial #app .map-pin--region {
+  border-color:#B59B6C;
+}
+body.mode-spatial #app .map-pin--region::after {
+  border-right-color:#B59B6C;
+  border-bottom-color:#B59B6C;
+}
+body.mode-spatial #inspector.is-binder .binder-topbar {
+  padding-right:54px;
+}
+body.mode-spatial #inspector:not(.is-binder) .inspector-close {
+  position:sticky;
+  top:9px;
+  margin:9px 12px -41px auto;
+  width:32px;
+  height:32px;
+  z-index:6;
 }
 
 /* Command-room 42x42 cold-steel tactical emblem nodes */

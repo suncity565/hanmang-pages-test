@@ -7,9 +7,29 @@
       "id": "academies",
       "label": "各校地域分布图",
       "period": "1037",
-      "src": "assets/maps/alondo-academies.webp",
+      "src": "assets/maps/alondo-academies.png",
       "holoSrc": "assets/maps/alondo-holo-academies.png",
-      "thumbnail": "assets/maps/thumbnails/alondo-academies.webp",
+      "thumbnail": "assets/maps/thumbnails/alondo-academies.png",
+      "scenarios": [
+        {
+          "id": "federation",
+          "label": "阿伦多学院联邦",
+          "period": "未来条件路线 · 三层级联邦",
+          "holoSrc": "assets/maps/alondo-holo-federation.png"
+        },
+        {
+          "id": "north-crisis",
+          "label": "北境再扩张危机",
+          "period": "极寒之盾行动",
+          "holoSrc": "assets/maps/alondo-holo-north-crisis.png"
+        },
+        {
+          "id": "coldwar",
+          "label": "联约—高校联盟冷战两极",
+          "period": "两极冷战格局",
+          "holoSrc": "assets/maps/alondo-holo-coldwar.png"
+        }
+      ],
       "width": 2752,
       "height": 1536,
       "aspectRatio": 1.7917,
@@ -24,7 +44,7 @@
       "label": "一战前夕及中期阵营格局",
       "period": "一战前夕及中期",
       "src": "assets/maps/alondo-ww1-early.webp",
-      "holoSrc": "assets/maps/alondo-holo-ww1.png",
+      "holoSrc": "assets/maps/alondo-holo-ww1-early.png",
       "thumbnail": "assets/maps/thumbnails/alondo-ww1-early.webp",
       "width": 2752,
       "height": 1536,
@@ -40,7 +60,7 @@
       "label": "一战中后期阵营格局",
       "period": "一战中后期",
       "src": "assets/maps/alondo-ww1-late.webp",
-      "holoSrc": "assets/maps/alondo-holo-ww1.png",
+      "holoSrc": "assets/maps/alondo-holo-ww1-late.png",
       "thumbnail": "assets/maps/thumbnails/alondo-ww1-late.webp",
       "width": 2752,
       "height": 1536,
@@ -273,6 +293,21 @@
         "defaultFilter": "none",
         "sourceFile": "群星殿.png"
       }
+    ],
+    "HM-ORG-0005": [
+      {
+        "src": "assets/joint-self-defense-pact-expanded.png",
+        "thumbnail": "assets/thumbnails/joint-self-defense-pact-expanded.png",
+        "title": "联合自卫公约标识（扩张版四芒星）",
+        "width": 1672,
+        "height": 941,
+        "aspectRatio": 1.7768,
+        "background": "dark",
+        "edgeLuminance": 18.0,
+        "visualType": "flag_16_9",
+        "defaultFilter": "none",
+        "sourceFile": "联合自卫公约（扩张后）.png"
+      }
     ]
   },
   "equipmentExtraImages": {
@@ -337,6 +372,56 @@
       "visualType": "flag_16_9",
       "defaultFilter": "none",
       "sourceFile": "全阿伦多发展组织.png"
+    },
+    "assets/brent-emblem.png": {
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "布伦特.png"
+    },
+    "assets/capeward-emblem.png": {
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "凯普沃德.png"
+    },
+    "assets/concos-emblem.png": {
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768,
+      "background": "dark",
+      "edgeLuminance": 48.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "康科斯自由地区.png"
+    },
+    "assets/plainwell-emblem.png": {
+      "width": 1670,
+      "height": 941,
+      "aspectRatio": 1.7747,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "普林韦尔.png"
+    },
+    "assets/stonewall-emblem.png": {
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "斯通沃尔.png"
     },
     "assets/characters/groups/aksen-1.webp": {
       "width": 1536,
@@ -2198,6 +2283,16 @@
       "defaultFilter": "none",
       "sourceFile": "联合自卫公约.png"
     },
+    "assets/joint-self-defense-pact-expanded.png": {
+      "width": 1672,
+      "height": 941,
+      "aspectRatio": 1.7768,
+      "background": "dark",
+      "edgeLuminance": 18.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "联合自卫公约（扩张后）.png"
+    },
     "assets/lifeng-emblem.png": {
       "width": 1536,
       "height": 1024,
@@ -2208,35 +2303,75 @@
       "defaultFilter": "none",
       "sourceFile": "lifeng-emblem.png"
     },
-    "assets/maps/alondo-academies.webp": {
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+    "assets/maps/alondo-academies.png": {
+      "width": 1920,
+      "height": 1072,
+      "aspectRatio": 1.791,
       "background": "colored",
       "edgeLuminance": 183.23,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "各校大致地图（1037年）.jpg"
+      "sourceFile": "新版1037年局势.jpeg"
     },
     "assets/maps/alondo-holo-academies.png": {
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": 1.7778,
       "background": "dark",
       "edgeLuminance": 10.0,
       "visualType": "map_holographic",
       "defaultFilter": "none",
-      "sourceFile": "alondo-holo-academies.png"
+      "sourceFile": "矢量电子战略地图1037年.jpeg"
     },
-    "assets/maps/alondo-holo-ww1.png": {
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+    "assets/maps/alondo-holo-ww1-early.png": {
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": 1.7778,
       "background": "dark",
       "edgeLuminance": 10.0,
       "visualType": "map_holographic",
       "defaultFilter": "none",
-      "sourceFile": "alondo-holo-ww1.png"
+      "sourceFile": "矢量电子阵营分布图（一战前中期）.jpeg"
+    },
+    "assets/maps/alondo-holo-ww1-late.png": {
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 10.0,
+      "visualType": "map_holographic",
+      "defaultFilter": "none",
+      "sourceFile": "矢量电子阵营分布图（一战中后期）.jpeg"
+    },
+    "assets/maps/alondo-holo-federation.png": {
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 10.0,
+      "visualType": "map_holographic",
+      "defaultFilter": "none",
+      "sourceFile": "联邦完全体电子图.jpeg"
+    },
+    "assets/maps/alondo-holo-north-crisis.png": {
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 10.0,
+      "visualType": "map_holographic",
+      "defaultFilter": "none",
+      "sourceFile": "北境自治区叛乱.jpeg"
+    },
+    "assets/maps/alondo-holo-coldwar.png": {
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 10.0,
+      "visualType": "map_holographic",
+      "defaultFilter": "none",
+      "sourceFile": "两级冷战格局.jpeg"
     },
     "assets/maps/alondo-terrain.webp": {
       "width": 2752,
@@ -2268,15 +2403,15 @@
       "defaultFilter": "tactical_dark",
       "sourceFile": "一战中后期阵营_新诺斯波特边界.png"
     },
-    "assets/maps/thumbnails/alondo-academies.webp": {
-      "width": 720,
-      "height": 402,
+    "assets/maps/thumbnails/alondo-academies.png": {
+      "width": 480,
+      "height": 268,
       "aspectRatio": 1.791,
       "background": "colored",
       "edgeLuminance": 183.34,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "各校大致地图（1037年）.jpg"
+      "sourceFile": "新版1037年局势.jpeg"
     },
     "assets/maps/thumbnails/alondo-terrain.webp": {
       "width": 720,
@@ -2448,6 +2583,16 @@
       "defaultFilter": "none",
       "sourceFile": "联合自卫公约.png"
     },
+    "assets/thumbnails/joint-self-defense-pact-expanded.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 18.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "联合自卫公约（扩张后）.png"
+    },
     "assets/thumbnails/lifeng-emblem.png": {
       "width": 480,
       "height": 320,
@@ -2487,6 +2632,56 @@
       "visualType": "flag_16_9",
       "defaultFilter": "none",
       "sourceFile": "乌尔斯联合阵线.png"
+    },
+    "assets/thumbnails/brent-emblem.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "布伦特.png"
+    },
+    "assets/thumbnails/capeward-emblem.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "凯普沃德.png"
+    },
+    "assets/thumbnails/concos-emblem.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 48.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "康科斯自由地区.png"
+    },
+    "assets/thumbnails/plainwell-emblem.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "普林韦尔.png"
+    },
+    "assets/thumbnails/stonewall-emblem.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 42.0,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "斯通沃尔.png"
     },
     "assets/thumbnails/university-alliance.png": {
       "width": 480,

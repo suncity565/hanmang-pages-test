@@ -94,54 +94,101 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
 
   const mapYears = [
-    [1025,'一战前夕','ww1-early'], [1027,'一战中后期','ww1-late'], [1035,'清障行动','academies'],
-    [1036,'阵营极化','academies'], [1038,'砺铁密约曝光','academies']
+    [1025,'一战爆发与西线拉锯','ww1-early'],
+    [1027,'一战中后期与停战前夕','ww1-late'],
+    [1035,'清障行动','academies'],
+    [1036,'阵营极化','academies'],
+    [1037,'1037年开局局势','academies'],
+    [1038,'砺铁秘密协定曝光','academies']
   ];
-  const map = { id:'academies', year:1038, holo:true, markers:true, organizations:false, lines:true, pulses:true, calibrating:false,
+  const map = { id:'academies', year:1037, holo:true, markers:true, organizations:false, lines:true, pulses:true, calibrating:false,
     selected:data.academies[0].archiveId, coords:{}, zoom:1, x:0, y:0, highlighted:'', showFuture:false };
   const mapWidth=2752, mapHeight=1536;
-  const activeHoloSrc = () => manifest.maps.find(item => item.id === map.id)?.holoSrc || '';
+  const scenarioMaps = manifest.maps[0]?.scenarios ?? [];
+  const scenarioMeta = {
+    federation: {
+      code: 'CONDITIONAL',
+      era: '未来联邦路线',
+      overlayId: 'HM-SCEN-FEDERATION',
+      fallbackTitle: '阿伦多学院联邦（三层级格局）',
+      tension: 34
+    },
+    'north-crisis': {
+      code: 'CONDITIONAL',
+      era: '极寒之盾危机',
+      overlayId: 'HM-SCEN-NORTH-CRISIS',
+      fallbackTitle: '极寒之盾行动 · 北境再扩张危机',
+      tension: 88
+    },
+    coldwar: {
+      code: 'CONDITIONAL',
+      era: '南北冷战分支',
+      overlayId: 'HM-SCEN-COLDWAR',
+      fallbackTitle: '联约—高校联盟冷战两极格局',
+      tension: 92
+    }
+  };
+  const mapYearOverlayRecord = {
+    1025: () => read('HM-EVT-0035') || read('HM-EVT-0018'),
+    1027: () => read('HM-EVT-0021') || read('HM-EVT-0022'),
+    1035: () => read('HM-EVT-0030'),
+    1036: () => read('HM-EVT-0031'),
+    1037: () => ({ archiveId: 'HM-MAP-1037', name: '1037 年开局局势 · 各校现状', summary: '1037 年阿伦多处于一战后脆弱和平的最后一年：砺锋实力居首但制度僵化显现，乌尔斯叶至明接掌联合阵线，康科斯维系跨阵营缓冲，北方五校依联约保持中立。' }),
+    1038: () => read('HM-EVT-0033')
+  };
+  const findMapEntry = id => manifest.maps.find(item => item.id === id) || scenarioMaps.find(item => item.id === id);
+  const activeHoloSrc = () => findMapEntry(map.id)?.holoSrc || '';
   const hasHolo = () => Boolean(activeHoloSrc());
-  const isWw1Era = () => map.year <= 1027 || map.id === 'ww1-early' || map.id === 'ww1-late';
+  const isWw1Era = () => map.id === 'ww1-early' || map.id === 'ww1-late' || (map.id === 'academies' && map.year <= 1027);
+  const isFederation = () => map.id === 'federation';
+  const isNorthCrisis = () => map.id === 'north-crisis';
+  const isColdWar = () => map.id === 'coldwar';
+  const isScenario = () => isFederation() || isNorthCrisis() || isColdWar();
   const wursArtImage = 'assets/wurs-art-emblem.png';
+  const expandedPactImage = 'assets/joint-self-defense-pact-expanded.png';
   const richText = text => h(text || '')
     .replace(/~~([^~]+)~~/g, '<del class="rebel-strike">$1</del>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span class="inline-redacted" title="官方涂黑审查">$1</span>');
   const holoLabels = [
-    { name:'布伦特', lx:695, ly:435 },
-    { name:'凯普沃德', lx:895, ly:470 },
-    { name:'北境联合学院', sub:'NORTHERN UNION', major:true, lx:1235, ly:448 },
-    { name:'图勒', lx:1595, ly:255 },
-    { name:'寒岬', lx:1765, ly:195 },
-    { name:'灰岩', lx:1688, ly:328 },
-    { name:'提尔', lx:1810, ly:338 },
-    { name:'耶格', lx:1585, ly:442 },
-    { name:'雷根', lx:1705, ly:448 },
-    { name:'诺斯波特', sub:'NORTHPORT', major:true, lx:1880, ly:582 },
-    { name:'法罗斯', lx:2085, ly:735 },
-    { name:'普林韦尔', lx:745, ly:582 },
-    { name:'斯通沃尔', lx:862, ly:698 },
-    { name:'墨丘利', lx:628, ly:725 },
-    { name:'瓦伦', lx:772, ly:812 },
-    { name:'利布拉', lx:1018, ly:742 },
-    { name:'科尔特', sub:'KORTE', major:true, lx:1368, ly:694 },
-    { name:'丹茨', lx:1615, ly:552 },
-    { name:'康科斯', lx:1405, ly:774 },
-    { name:'铁律', sub:'TIELV', major:true, lx:1615, ly:788 },
-    { name:'白礁', lx:625, ly:888 },
-    { name:'弗洛拉', lx:652, ly:1062 },
-    { name:'卡莱尔', lx:735, ly:1318 },
-    { name:'协和联合学院', sub:'CONCORD UNION', major:true, lx:902, ly:1126 },
-    { name:'阿克森', sub:'AKSEN', major:true, lx:1185, ly:972 },
-    { name:'砺锋', sub:'LIFENG', major:true, lx:1508, ly:1022 },
-    { name:'石关', lx:1062, ly:1098 },
-    { name:'乌尔斯', sub:'WURS', major:true, lx:1232, ly:1296 },
-    { name:'希尔瓦', lx:1495, ly:1185 },
-    { name:'拉古萨', lx:1475, ly:1312 },
-    { name:'维里斯', sub:'VERIS', major:true, lx:1885, ly:1224 }
+    { id:'brent', name:'布伦特', lx:695, ly:435 },
+    { id:'capeward', name:'凯普沃德', lx:895, ly:470 },
+    { id:'north', name:'北境联合学院', sub:'NORTHERN UNION', major:true, lx:1235, ly:448 },
+    { id:'born', name:'博恩', sub:'BORN', lx:1360, ly:544 },
+    { id:'thule', name:'图勒', northSeven:true, lx:1595, ly:255 },
+    { id:'coldcape', name:'寒岬', northSeven:true, lx:1765, ly:195 },
+    { id:'grayrock', name:'灰岩', northSeven:true, lx:1688, ly:328 },
+    { id:'tyr', name:'提尔', northSeven:true, lx:1810, ly:338 },
+    { id:'jaeger', name:'耶格', northSeven:true, lx:1585, ly:442 },
+    { id:'regen', name:'雷根', northSeven:true, lx:1705, ly:448 },
+    { id:'northport', name:'诺斯波特', sub:'NORTHPORT', major:true, lx:1880, ly:582 },
+    { id:'pharos', name:'法罗斯', lx:2085, ly:735 },
+    { id:'plainwell', name:'普林韦尔', lx:745, ly:582 },
+    { id:'stonewall', name:'斯通沃尔', lx:862, ly:698 },
+    { id:'mercury', name:'墨丘利', lx:628, ly:725 },
+    { id:'valen', name:'瓦伦', lx:772, ly:812 },
+    { id:'libra', name:'利布拉', lx:1018, ly:742 },
+    { id:'korte', name:'科尔特', sub:'KORTE', major:true, lx:1370, ly:724 },
+    { id:'danzig', name:'丹茨', northSeven:true, lx:1615, ly:552 },
+    { id:'concos', name:'康科斯', sub:'CONCOS', lx:1422, ly:832 },
+    { id:'tielv', name:'铁律', sub:'TIELV', major:true, lx:1615, ly:788 },
+    { id:'whitereef', name:'白礁', lx:625, ly:888 },
+    { id:'flora', name:'弗洛拉', lx:652, ly:1062 },
+    { id:'carlisle', name:'卡莱尔', lx:735, ly:1318 },
+    { id:'concord', name:'协和联合学院', sub:'CONCORD UNION', major:true, lx:902, ly:1126 },
+    { id:'aksen', name:'阿克森', sub:'AKSEN', major:true, lx:1185, ly:972 },
+    { id:'lifeng', name:'砺锋', sub:'LIFENG', major:true, lx:1508, ly:1022 },
+    { id:'stonepass', name:'石关', lx:1062, ly:1098 },
+    { id:'wurs', name:'乌尔斯', sub:'WURS', major:true, lx:1232, ly:1296 },
+    { id:'silva', name:'希尔瓦', lx:1495, ly:1185 },
+    { id:'ragusa', name:'拉古萨', lx:1475, ly:1312 },
+    { id:'veris', name:'维里斯', sub:'VERIS', major:true, lx:1885, ly:1224 }
   ];
   function renderHoloOverlaySvg() {
-    return `<svg class="map-holo-annotations" viewBox="0 0 2752 1536" aria-hidden="true">
+    const ww1 = isWw1Era();
+    const fedLike = isFederation() || isNorthCrisis();
+    const crisis = isNorthCrisis();
+    const cold = isColdWar();
+    return `<svg class="map-holo-annotations${isFederation()?' is-fed-lod':''}" viewBox="0 0 2752 1536" aria-hidden="true">
       <g class="holo-inland-sea">
         <text x="1068" y="592" text-anchor="middle" fill="#6DB6E0" font-family="Microsoft YaHei UI, PingFang SC, sans-serif" font-size="26" font-weight="700" letter-spacing="8" opacity="0.82">内 海</text>
         <text x="1068" y="618" text-anchor="middle" fill="#4E85AD" font-family="Cascadia Code, Consolas, monospace" font-size="12" letter-spacing="3" opacity="0.78">INLAND SEA</text>
@@ -151,15 +198,52 @@ window.createTerminalViews = function createTerminalViews(api) {
       </g>
       <g class="holo-labels">
         ${holoLabels.map(t => {
-          const isWurs = t.sub === 'WURS';
-          const label = isWurs && isWw1Era() ? '乌尔斯艺术学院' : t.name;
-          const sub = isWurs && isWw1Era() ? 'WURS ART ACADEMY' : t.sub;
-          return `<g transform="translate(${t.lx} ${t.ly})"><text text-anchor="middle" class="holo-label${t.major?' holo-label--major':''}">${label}</text>${sub?`<text y="21" text-anchor="middle" class="holo-sublabel">${sub}</text>`:''}</g>`;
+          let label = t.name;
+          let sub = t.sub || '';
+          let major = Boolean(t.major);
+          let lx = t.lx, ly = t.ly;
+          let extraCls = '';
+          if (t.id === 'wurs' && ww1) {
+            label = '乌尔斯艺术学院';
+            sub = 'WURS ART ACADEMY';
+          } else if (t.id === 'tielv' && ww1) {
+            lx = 1592; ly = 782;
+          } else if (t.id === 'northport' && ww1) {
+            lx = 1860; ly = 602;
+          } else if (fedLike && t.id === 'concos') {
+            label = '阿伦多中央区';
+            sub = 'CENTRAL DISTRICT';
+            major = true;
+            lx = 1390; ly = 768;
+            extraCls = ' holo-label--fed-core';
+          } else if (fedLike && t.id === 'tielv') {
+            label = '南诺斯波特特区';
+            sub = 'S. NORTHPORT SAR';
+            major = true;
+            lx = 1650; ly = 762;
+            extraCls = ' holo-label--fed-core';
+          } else if (crisis && t.id === 'north') {
+            label = '北境联合学院';
+            sub = 'OPERATION FROST SHIELD // 极寒之盾';
+            extraCls = ' holo-label--crisis';
+          } else if (cold && t.id === 'northport') {
+            label = '北诺斯波特';
+            sub = 'N. NORTHPORT // 联约托管';
+            lx = 1898; ly = 456;
+            extraCls = ' holo-label--pact';
+          } else if (cold && t.id === 'tielv') {
+            label = '诺斯波特';
+            sub = 'NORTHPORT // 原铁律宣称政权';
+            lx = 1720; ly: 696;
+            extraCls = ' holo-label--alliance';
+          }
+          const isMinor = !major && !extraCls;
+          return `<g class="holo-label-node${isMinor?' is-minor':''}${t.northSeven?' is-north-seven':''}" transform="translate(${lx} ${ly})"><text text-anchor="middle" class="holo-label${major?' holo-label--major':''}${extraCls}">${label}</text>${sub && (major || t.id === 'born' || extraCls)?`<text y="${major?21:16}" text-anchor="middle" class="holo-sublabel${extraCls}">${sub}</text>`:''}</g>`;
         }).join('')}
       </g>
     </svg>`;
   }
-  const mapPoint = id => map.coords[map.id]?.[id] ?? coordinates.historical[map.id]?.[id] ?? coordinates.academies[id] ?? coordinates.organizations[id];
+  const mapPoint = id => map.coords[map.id]?.[id] ?? coordinates.historical[map.id]?.[id] ?? coordinates.academies[id] ?? coordinates.organizations[id] ?? coordinates.regions?.[id];
   const point = id => { const [x,y]=mapPoint(id); return [x*mapWidth/100,y*mapHeight/100]; };
   const archivalRelations = year => data.relations.filter(item => item.dateStart !== null && item.dateStart <= year && (!item.dateEnd || item.dateEnd >= year));
   const connections = () => [
@@ -176,67 +260,114 @@ window.createTerminalViews = function createTerminalViews(api) {
       <text x="${mx}" y="${my+bend/2-14}">${h(item.label)}</text></g>`;
   }
   function mapVectors() {
-    const pulseByYear = {1025:['HM-ACA-0003','HM-ACA-0011'],1027:['HM-ACA-0001','HM-ACA-0011'],1035:['HM-ACA-0001'],1036:['HM-ACA-0004','HM-ORG-0006'],1038:['HM-ACA-0005','HM-ACA-0003']};
-    const annual = connections();
+    const pulseByYear = {
+      1025:['HM-ACA-0003','HM-ACA-0011'],
+      1027:['HM-ACA-0001','HM-ACA-0011'],
+      1035:['HM-ACA-0001'],
+      1036:['HM-ACA-0004','HM-ORG-0006'],
+      1037:['HM-ACA-0001','HM-ACA-0004','HM-ACA-0010'],
+      1038:['HM-ACA-0005','HM-ACA-0003']
+    };
+    const scenarioPulses = isNorthCrisis() ? ['HM-ACA-0009'] : isColdWar() ? ['HM-ACA-0011','HM-ACA-0005'] : isFederation() ? ['HM-ORG-0007'] : null;
+    const annual = isScenario() ? [] : connections();
     const clean = annual.filter(item=>!item.secret);
     const secret = annual.filter(item=>item.secret);
+    const pulses = scenarioPulses ?? pulseByYear[map.year] ?? [];
     return `<svg class="map-vectors" viewBox="0 0 2752 1536" aria-hidden="true">
       <defs><clipPath id="mapUvSpot" clipPathUnits="userSpaceOnUse"><circle r="0"/></clipPath></defs>
       <g class="map-public-lines"${map.lines?'':' hidden'}>${clean.map(drawConnection).join('')}</g>
       <g class="map-secret-lines"${map.lines?'':' hidden'}>${secret.map(drawConnection).join('')}</g>
-      <g class="map-pulses"${map.pulses?'':' hidden'}>${pulseByYear[map.year].map(id=>{const [x,y]=point(id);return `<circle class="pulse-circle" cx="${x}" cy="${y}" r="40"/>`;}).join('')}</g>
+      <g class="map-pulses"${map.pulses?'':' hidden'}>${pulses.map(id=>{const [x,y]=point(id);return `<circle class="pulse-circle" cx="${x}" cy="${y}" r="40"/>`;}).join('')}</g>
     </svg>`;
   }
   function mapMarkers() {
     const future = id => ['HM-ACA-0007','HM-ACA-0008','HM-ORG-0007'].includes(id);
-    const status = {'HM-ORG-0001':'1019.11 解散','HM-ORG-0004':'战后解散','HM-ORG-0005':'北方五校 · 中立','HM-ORG-0006':'1034.2 成立','HM-ORG-0008':'理事会体系'};
+    const status = {'HM-ORG-0001':'1000.8–1019.11 · 总部位于今康科斯','HM-ORG-0004':'战后解散','HM-ORG-0005':'北方五校 · 中立','HM-ORG-0006':'1034.2 成立','HM-ORG-0008':'理事会体系','HM-TOP-0044':'1033 自由地区 · 跨阵营枢纽'};
     const ww1 = isWw1Era();
-    const markers = [...data.academies,...data.organizations];
+    const fedLike = isFederation() || isNorthCrisis();
+    const cold = isColdWar();
+    const concos = read('HM-TOP-0044');
+    const markers = [...data.academies, ...(concos ? [concos] : []), ...data.organizations];
     return markers.map(item=>{
       const id=item.archiveId, isFuture=future(id);
+      const isConcos = id==='HM-TOP-0044';
       const isWursArt = id==='HM-ACA-0001' && ww1;
-      const pinName = isWursArt ? '乌尔斯艺术学院' : item.name;
-      const pinImage = isWursArt ? wursArtImage : item.image;
-      const pinSub = isFuture ? 'CONDITIONAL // 未来路线' : isWursArt ? '学院同盟核心 · 一战时期' : (status[id] || item.camp || item.name);
-      const [x,y] = mapPoint(id);
-      const visible = map.calibrating || ((id.startsWith('HM-ORG') ? map.organizations : map.markers) && (!isFuture || map.showFuture));
-      return `<button type="button" class="map-pin ${isFuture?'map-pin--conditional':''}" data-map-pin="${id}" style="left:${x}%;top:${y}%" ${visible?'':'hidden'} aria-label="${h(pinName)}${isFuture?' · 联邦未来条件档案，示意位置':''}" title="${h(pinName)}${isFuture?' · 条件路线示意点':''}">
-        ${assetFrame(pinImage,'',{slot:'map-pin-image',eager:true})}<span class="map-tag">${h(pinName)}<small>${h(pinSub)}</small></span>${isFuture?'<b class="conditional-pin">CONDITIONAL // 未来路线</b>':''}</button>`;
+      const isExpandedPact = id==='HM-ORG-0005' && cold;
+      let pinName = isWursArt ? '乌尔斯艺术学院' : item.name;
+      let pinImage = isWursArt ? wursArtImage : isExpandedPact ? expandedPactImage : item.image;
+      let pinSub = isFuture ? 'CONDITIONAL // 未来路线' : isWursArt ? '学院同盟核心 · 一战时期' : (status[id] || item.camp || item.name);
+      let [x,y] = mapPoint(id);
+      if (fedLike && id==='HM-ACA-0005') { pinName = '南诺斯波特特区'; pinSub = '联邦核心直辖区 · 原铁律辖区'; }
+      if (fedLike && id==='HM-ORG-0007') { pinName = '联邦学生会 · 阿伦多中央区'; pinSub = '核心直辖区中枢'; x = 50.5; y = 49.5; }
+      if (cold && id==='HM-ORG-0005') { pinName = '联合自卫公约（扩张版）'; pinSub = '北方阵营 · 四芒星联约'; x = 37.2; y = 26.8; }
+      if (cold && id==='HM-ORG-0003') { pinName = '高校联盟（南方阵营）'; pinSub = '两极冷战南方主导集团'; x = 58.6; y = 67.8; }
+      if (cold && id==='HM-ACA-0011') { pinName = '北诺斯波特'; pinSub = '联约托管区'; x = 68.8; y = 25.0; }
+      if (cold && id==='HM-ACA-0005') { pinName = '诺斯波特（原铁律宣称政权）'; pinSub = '南半部合并政权'; x = 62.5; y = 42.5; }
+      let visible = map.calibrating || ((id.startsWith('HM-ORG') ? map.organizations : map.markers) && (!isFuture || map.showFuture));
+      if (isConcos && fedLike) visible = false;
+      if (cold && (id==='HM-ORG-0005' || id==='HM-ORG-0003')) visible = map.markers || map.organizations;
+      if (fedLike && id==='HM-ORG-0007') visible = map.markers || map.showFuture;
+      return `<button type="button" class="map-pin ${isFuture?'map-pin--conditional':''}${isExpandedPact?' map-pin--pact-expanded':''}${isConcos?' map-pin--region':''}" data-map-pin="${id}" style="left:${x}%;top:${y}%" ${visible?'':'hidden'} aria-label="${h(pinName)}${isFuture?' · 联邦未来条件档案，示意位置':''}" title="${h(pinName)}${isFuture?' · 条件路线示意点':''}">
+        ${assetFrame(pinImage,'',{slot:'map-pin-image',eager:true})}<span class="map-tag">${h(pinName)}<small>${h(pinSub)}</small></span>${isFuture && !fedLike?'<b class="conditional-pin">CONDITIONAL // 未来路线</b>':''}</button>`;
     }).join('');
+  }
+  function scenarioLegendMarkup() {
+    if (isFederation()) {
+      return `<strong>阿伦多学院联邦 · 三层级行政图例</strong>
+        <span class="leg-item"><i style="background:#56A3F5"></i>核心直辖区（科尔特 · 阿伦多中央区 · 南诺斯波特特区）</span>
+        <span class="leg-item"><i style="background:#377BB8"></i>联邦直辖自治区 · 北方七校</span>
+        <span class="leg-item"><i style="background:#1F3F5E"></i>普通自治区（各自治学院区）</span>`;
+    }
+    if (isNorthCrisis()) {
+      return `<strong>极寒之盾行动 // 北境再扩张危机</strong>
+        <span class="leg-item"><i style="background:#8E262A"></i>北境自治区叛乱战区</span>
+        <span class="leg-item"><i style="background:#56A3F5"></i>联邦核心直辖区</span>
+        <span class="leg-item"><i style="background:#377BB8"></i>北方七校直辖防线</span>`;
+    }
+    if (isColdWar()) {
+      return `<strong>联约—高校联盟冷战两极格局</strong>
+        <span class="leg-item"><i style="background:#1E5278"></i>北方阵营 · 扩张版联合自卫公约（含北诺斯波特托管区）</span>
+        <span class="leg-item"><i style="background:#4C5661"></i>南方阵营 · 高校联盟（含诺斯波特 / 原铁律宣称政权）</span>`;
+    }
+    return '';
   }
   const mapSwitch = (label,key,value,active) => `<button type="button" class="layer-toggle" data-space="${key}" data-value="${value}" aria-pressed="${active}"><span class="switch-label">${label}</span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button>`;
   function warMap() {
+    const legendHtml = scenarioLegendMarkup();
     return `<section class="space-shell map-shell map-stage"><div class="map-glitch-overlay" aria-hidden="true"></div>
       <div class="map-console">
         <aside class="layer-panel">
           <div class="chamfer-box"><div class="chamfer-inner">
-            <fieldset><legend>实绘底图</legend>${manifest.maps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
-            <fieldset><legend>光学显示</legend>${mapSwitch(map.holo?'电子全息图':'实绘原图','map-tone','',map.holo)}
-              ${mapSwitch('学院微旗钉','map-layer','markers',map.markers)}${mapSwitch('跨校组织','map-layer','organizations',map.organizations)}${mapSwitch('战略与秘密连线','map-layer','lines',map.lines)}
+            <fieldset><legend>历史与实绘底图</legend>${manifest.maps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
+            <fieldset><legend>未来 / 条件格局</legend>${scenarioMaps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
+            <fieldset><legend>光学显示</legend>${mapSwitch(map.holo && hasHolo()?'电子全息图':'实绘原图','map-tone','',map.holo && hasHolo())}
+              ${mapSwitch('学院旗徽节点','map-layer','markers',map.markers)}${mapSwitch('跨校组织','map-layer','organizations',map.organizations)}${mapSwitch('战略与秘密连线','map-layer','lines',map.lines)}
               ${mapSwitch('事件热区','map-layer','pulses',map.pulses)}${mapSwitch('未来条件示意','map-layer','showFuture',map.showFuture)}
             </fieldset>
             <div class="map-panel-actions">
-              <a class="sys-button" data-map-original href="${h(assetUrl(manifest.maps.find(item=>item.id===map.id).src))}" target="_blank" rel="noopener">原尺寸底图</a>
+              <a class="sys-button" data-map-original href="${h(assetUrl(activeHoloSrc() || manifest.maps[0].src))}" target="_blank" rel="noopener">原尺寸底图</a>
               <button type="button" class="sys-button map-calibration-toggle" data-space="map-calibrate" aria-expanded="${map.calibrating}">校准坐标</button>
             </div>
           </div></div>
           <div class="perspective-badge-hud"><div class="p-tag">ACTIVE CALIBRATION // 当前口径</div><div class="p-name"></div></div>
         </aside>
-        <div class="map-desk">
+        <div class="map-desk${isFederation() && map.holo?' is-federation':''}">
           <div id="mapCamera" class="map-camera" tabindex="0" role="region" aria-label="实绘地图，可拖动和缩放，方向键平移">
             <div class="map-world">
               <div class="map-art${map.holo && hasHolo()?' map-art--holo':''}">${manifest.maps.map(item=>{
                 return `<img ${item.id===map.id?`src="${h(assetUrl(item.src))}"`:`data-map-file="${h(item.src)}"`} class="asset-image${item.id===map.id?' map-art--current':''}" data-base="${item.id}" aria-hidden="${item.id!==map.id}" alt="${h(item.label)}" width="2752" height="1536" decoding="async" draggable="false">`;
               }).join('')}<img src="${h(assetUrl(activeHoloSrc() || manifest.maps[0].holoSrc || manifest.maps[0].src))}" class="asset-image map-holo-img" alt="阿伦多大陆电子全息战术图" width="2752" height="1536" decoding="async" draggable="false">${renderHoloOverlaySvg()}</div>
               <div class="map-overlay">${mapVectors()}<div class="map-pins">${mapMarkers()}</div></div>
+              <div class="fed-macro-title" aria-hidden="true"><div class="fed-macro-cn">阿伦多学院联邦</div><div class="fed-macro-en">ALONDO ACADEMY FEDERATION</div></div>
             </div>
           </div>
+          <div class="map-scenario-legend" ${legendHtml?'':'hidden'}>${legendHtml}</div>
           <div class="map-inspection" hidden></div>
           <div class="map-zoom-box"><div class="map-zoom-actions">${choose("+","map-zoom","in",false)}${choose("−","map-zoom","out",false)}${choose("RST","map-reset","",false)}</div>
             <span id="mapReadout" aria-live="polite"></span>
           </div>
           <div class="map-calibration" ${map.calibrating?'':'hidden'}>
-            <label>选节点后点击地图，或拖动旗钉 <select id="mapCalSchool">${[...data.academies,...data.organizations].map(item=>`<option value="${item.archiveId}" ${map.selected===item.archiveId?'selected':''}>${h(item.name)}</option>`).join('')}</select></label>
+            <label>选节点后点击地图，或拖动旗钉 <select id="mapCalSchool">${[...data.academies, ...(read('HM-TOP-0044')?[read('HM-TOP-0044')]:[]), ...data.organizations].map(item=>`<option value="${item.archiveId}" ${map.selected===item.archiveId?'selected':''}>${h(item.name)}</option>`).join('')}</select></label>
             <button type="button" class="sys-button" data-space="map-copy">复制 map-coords.js 坐标配置</button>
             <output id="mapCalReadout"></output><textarea id="mapConfig" aria-label="坐标配置文本" readonly hidden></textarea>
           </div>
@@ -261,6 +392,17 @@ window.createTerminalViews = function createTerminalViews(api) {
     const scale=fit*map.zoom;
     world.style.setProperty('--pin-scale',1/scale);
     world.classList.toggle('is-enlarged',map.zoom>1.45);
+    const deskEl = app.querySelector('.map-desk');
+    const isFed = isFederation() && map.holo;
+    if (deskEl) {
+      deskEl.classList.toggle('is-federation', isFed);
+      const t = Math.max(0, Math.min(1, (map.zoom - 1.15) / 0.5));
+      const s = t * t * (3 - 2 * t);
+      deskEl.style.setProperty('--fed-title-opacity', (0.92 * (1 - s)).toFixed(3));
+      deskEl.style.setProperty('--fed-title-scale', (1 + s * 0.14).toFixed(3));
+      deskEl.style.setProperty('--fed-title-track', `${(0.36 + s * 0.18).toFixed(3)}em`);
+      world.style.setProperty('--fed-minor-opacity', isFed ? (0.34 + s * 0.66).toFixed(3) : '1');
+    }
     const xMax=Math.max(width*.2,(mapWidth*scale-width)/2+width*.22);
     const yMax=Math.max(height*.2,(mapHeight*scale-height)/2+height*.22);
     map.x=Math.max(-xMax,Math.min(xMax,map.x));
@@ -285,12 +427,29 @@ window.createTerminalViews = function createTerminalViews(api) {
     });
     const deck = app.querySelector('.map-timeline-deck');
     if (!deck) return;
+    const scenario = scenarioMeta[map.id];
+    const yearEl = deck.querySelector('.big-year-num');
+    const eraEl = deck.querySelector('.alondo-era');
+    deck.classList.toggle('is-conditional-timeline', Boolean(scenario));
+    if (scenario) {
+      const record = { archiveId: scenario.overlayId, name: scenario.fallbackTitle, summary: scenario.fallbackTitle };
+      const briefing = api.stanceFor(record);
+      app.querySelector('.perspective-badge-hud .p-name').textContent = briefing.stance.full;
+      yearEl.textContent = scenario.code;
+      eraEl.textContent = `CONDITIONAL // ${scenario.era}`;
+      deck.querySelector('.tension-meta output').textContent = scenario.tension + '%';
+      deck.querySelector('.tension-fill').style.width = scenario.tension + '%';
+      deck.querySelector('.briefing-title').textContent = briefing.title || scenario.fallbackTitle;
+      deck.querySelector('.briefing-desc').innerHTML = richText(briefing.text);
+      return;
+    }
     const step = mapYears.findIndex(([year]) => year === map.year);
-    const record = orderedTimeline(data.events).filter(event => eventYear(event) <= map.year).at(-1);
+    const record = mapYearOverlayRecord[map.year]?.() || orderedTimeline(data.events).filter(event => eventYear(event) <= map.year).at(-1);
     const briefing = api.stanceFor(record);
-    app.querySelector(".perspective-badge-hud .p-name").textContent = briefing.stance.full;
-    const tension = [18, 37, 58, 76, 94][step];
-    deck.querySelector('.big-year-num').textContent = map.year;
+    app.querySelector('.perspective-badge-hud .p-name').textContent = briefing.stance.full;
+    const tension = [22, 42, 56, 70, 82, 95][step < 0 ? 4 : step];
+    yearEl.textContent = map.year;
+    eraEl.textContent = 'ALONDO ERA';
     deck.querySelector('.tension-meta output').textContent = tension + '%';
     deck.querySelector('.tension-fill').style.width = tension + '%';
     deck.querySelector('.briefing-title').textContent = briefing.title || record.name;
@@ -336,14 +495,21 @@ window.createTerminalViews = function createTerminalViews(api) {
     camera.querySelector('.map-art').classList.toggle('map-art--holo', holoReady);
     camera.querySelector('.map-overlay').innerHTML=mapVectors()+`<div class="map-pins">${mapMarkers()}</div>`;
     api.bindAssets(camera.querySelector('.map-overlay'));
-    app.querySelector('[data-map-original]').href=assetUrl(holoReady ? activeHoloSrc() : manifest.maps.find(item=>item.id===map.id).src);
+    const entry = findMapEntry(map.id);
+    app.querySelector('[data-map-original]').href=assetUrl(holoReady ? activeHoloSrc() : (entry?.src || manifest.maps[0].src));
+    const legendEl = app.querySelector('.map-scenario-legend');
+    if (legendEl) {
+      const legendHtml = scenarioLegendMarkup();
+      legendEl.innerHTML = legendHtml;
+      legendEl.hidden = !legendHtml;
+    }
     app.querySelectorAll('[data-space^="map-"]').forEach(button=>{
       const value=button.dataset.value;
       if(button.dataset.space==='map-tone') {
         button.querySelector('.switch-label').textContent=holoReady?'电子全息图':'实绘原图';
         button.setAttribute('aria-pressed',String(holoReady));
       } else if(button.dataset.space==='map-base')button.setAttribute('aria-pressed',String(value===map.id));
-      else if(button.dataset.space==='map-year')button.setAttribute('aria-pressed',String(Number(value)===map.year));
+      else if(button.dataset.space==='map-year')button.setAttribute('aria-pressed',String(!isScenario() && Number(value)===map.year));
       else if(button.dataset.space==='map-layer')button.setAttribute('aria-pressed',String(map[value]));
     });
     app.querySelector('.map-calibration').hidden=!map.calibrating;
@@ -536,15 +702,23 @@ window.createTerminalViews = function createTerminalViews(api) {
     [4.5,7,-1.7], [27.5,6.5,1.1], [50.5,5.5,-.9], [76.5,7,1.4],
     [5.5,54,1.2], [28.5,55,-1.3], [52.5,54,.9], [76,53.5,-1.5]
   ];
+  const mergedTopicMap = {
+    'HM-TOP-0031':'HM-ACA-0001','HM-TOP-0032':'HM-ACA-0002','HM-TOP-0033':'HM-ACA-0003',
+    'HM-TOP-0034':'HM-ACA-0004','HM-TOP-0035':'HM-ACA-0006','HM-TOP-0036':'HM-ACA-0005',
+    'HM-TOP-0037':'HM-ACA-0010','HM-TOP-0038':'HM-ACA-0011','HM-TOP-0039':'HM-ACA-0009'
+  };
   const cases=[
     {label:'砺铁密约',ids:['HM-ACA-0001','HM-ACA-0002','HM-TOP-0046',chronoId,'HM-ACA-0003','HM-ACA-0004','HM-ACA-0005','HM-ACA-0006']},
-    {label:'北境格局',ids:['HM-ORG-0003','HM-ORG-0004','HM-ORG-0005','HM-ORG-0001','HM-ORG-0002','HM-ORG-0006','HM-ORG-0008','HM-ACA-0009','HM-ACA-0011','HM-TOP-0039','HM-TOP-0040','HM-TOP-0041','HM-TOP-0042','HM-TOP-0043','HM-ACA-0007','HM-ACA-0008','HM-ACA-0010','HM-ORG-0007']}
+    {label:'北境格局',ids:['HM-ORG-0003','HM-ORG-0004','HM-ORG-0005','HM-ORG-0001','HM-ORG-0002','HM-ORG-0006','HM-ORG-0008','HM-ACA-0009','HM-ACA-0011','HM-TOP-0040','HM-TOP-0041','HM-TOP-0042','HM-TOP-0043','HM-TOP-0044','HM-ACA-0007','HM-ACA-0008','HM-ACA-0010','HM-ORG-0007']}
   ];
   const evidence={preset:0,lamp:true,lines:true,positions:[{},{}],z:0,extra:[],selected:'',mouseX:720,mouseY:460};
   const evidenceIds=()=>evidence.preset ? [...cases[1].ids,...evidence.extra] : cases[0].ids;
   const desk=()=>app.querySelector('.evidence-field');
   const positions=()=>evidence.positions[evidence.preset];
-  const evidenceTarget=id=>chronoEvents.some(([, ,eventId])=>eventId===id)?chronoId:id;
+  const evidenceTarget=id=>{
+    const mapped = mergedTopicMap[id] ?? id;
+    return chronoEvents.some(([, ,eventId])=>eventId===mapped)?chronoId:mapped;
+  };
   const pin='<i class="pushpin" aria-hidden="true"></i>';
   const deskRedaction=item=>{
     const {note}=api.stanceFor(item);
@@ -562,7 +736,7 @@ window.createTerminalViews = function createTerminalViews(api) {
       <div>${chronoEvents.map(([year,label,eventId])=>`<button type="button" class="chrono-row" data-open="${eventId}"><span class="chrono-yr">${year}</span><span class="chrono-ev-title">${label}</span></button>`).join('')}</div>
       ${deskRedaction(read('HM-EVT-0033'))}</div></article>`;
     const footer=`<div class="folder-footer"><span class="folder-code-mini">${id}</span><button type="button" class="open-dossier-btn" data-open="${id}">摊开卷宗</button></div>`;
-    const intel=`<p class="folder-intel" data-evidence-intel="${id}">${h(api.stanceFor(item).text)}</p>`;
+    const intel=`<p class="folder-intel" data-evidence-intel="${id}">${richText(api.stanceFor(item).text)}</p>`;
     if(treaty) return `${start}${pin}<div class="treaty-body"><i class="treaty-crease" aria-hidden="true"></i><span class="crimson-stamp">CONFIDENTIAL</span><h2 class="folder-name">${title}</h2>
       ${intel}${deskRedaction(item)}${footer}</div></article>`;
     return `${start}<i class="folder-tab" aria-hidden="true">${id}</i><div class="folder-body"><i class="tape-strip" aria-hidden="true"></i>${pin}
@@ -872,8 +1046,18 @@ window.createTerminalViews = function createTerminalViews(api) {
       case 'ice-mode':ice.mode=value;rerenderButton();break;
       case 'ice-era':Object.assign(ice,{mode:'spatial',era:Number(value),depth:0});rerenderButton();break;
       case 'ice-depth':iceDepth(Number(value));break;
-      case 'map-base':map.id=value;if(!hasHolo())map.holo=false;updateMap();break;
-      case 'map-tone':map.holo=!map.holo;if(map.holo&&!hasHolo())map.id='academies';updateMap();break;
+      case 'map-base':
+        stopPlayback();
+        map.id=value;
+        if(value==='ww1-early') map.year=1025;
+        else if(value==='ww1-late') map.year=1027;
+        else if(value==='academies') map.year=1037;
+        else if(value==='terrain' && isScenario()) map.year=1037;
+        if(isScenario()){map.holo=true;Object.assign(map,{zoom:1,x:0,y:0});}
+        else if(!hasHolo())map.holo=false;
+        updateMap();
+        break;
+      case 'map-tone':if(isScenario()){map.id='academies';map.holo=false;}else{map.holo=!map.holo;if(map.holo&&!hasHolo())map.id='academies';}updateMap();break;
       case 'map-layer':map[value]=!map[value];updateMap();break;
       case 'map-year':stopPlayback();setMapYear(Number(value));break;
       case 'map-play':togglePlayback(button);break;
@@ -907,8 +1091,8 @@ window.createTerminalViews = function createTerminalViews(api) {
     if(view==='war-map'){
       if(item?.entityType==='event'){
         const year=eventYear(item);
-        setMapYear(year<=1025?1025:year<=1034?1027:year<=1035?1035:year<=1037?1036:1038);
-        map.highlighted=({'HM-EVT-0030':'HM-ACA-0001','HM-EVT-0031':'HM-ACA-0004','HM-EVT-0032':'HM-ORG-0006','HM-EVT-0033':'HM-ACA-0005','HM-EVT-0034':'HM-ACA-0010','HM-EVT-0037':'HM-ACA-0010', 'HM-EVT-0036':'HM-ACA-0011'})[id]??'';
+        setMapYear(year<=1025?1025:year<=1034?1027:year<=1035?1035:year<=1036?1036:year<=1037?1037:1038);
+        map.highlighted=({'HM-EVT-0030':'HM-ACA-0001','HM-EVT-0031':'HM-ACA-0004','HM-EVT-0032':'HM-ORG-0006','HM-EVT-0033':'HM-ACA-0005','HM-EVT-0034':'HM-TOP-0044','HM-EVT-0037':'HM-TOP-0044', 'HM-EVT-0036':'HM-ACA-0011'})[id]??'';
       }else map.highlighted=id;
       if(map.highlighted.startsWith('HM-ORG'))map.organizations=true;
       if(['HM-ACA-0007','HM-ACA-0008','HM-ORG-0007'].includes(map.highlighted))map.showFuture=true;

@@ -22,6 +22,19 @@ const fileNo = value => `<span class="file-no">${escapeHtml(value)}</span>`;
 const pageLabels = {'02':'HISTORY RECORD','03':'WORLD MECHANISM','04':'SOCIAL OBSERVATION','05':'ACADEMIES & FACTIONS','06':'ORGANIZATIONS','07':'GOVERNANCE','08':'RELATION MAP','09':'CHARACTER DOSSIERS','10':'ARSENAL ARCHIVE','11':'FUTURE ROUTES','12':'VISUAL IDENTITY','13':'SOURCE REGISTER'};
 const sectionHead = (code, title, intro, state = '正式档案', terminal = code) => `<header class="official-page-hero"><div class="official-page-hero__index"><span>档案</span><b>${terminal}</b></div><div class="official-page-hero__copy"><p class="eyebrow">${pageLabels[code] || 'WORLDVIEW ARCHIVE'} / ALUNDO 1038</p><h1>${title}</h1><p>${intro}</p></div><div class="official-page-hero__state">${stamp(state, state === '正式档案' ? 'verified' : 'conditional')}<b class="chapter-serial">SYS / 774-29</b></div></header>`;
 const entityById = id => entityIndex.get(id);
+const mergedAcademyTopics = {
+  'HM-TOP-0031': 'HM-ACA-0001',
+  'HM-TOP-0032': 'HM-ACA-0002',
+  'HM-TOP-0033': 'HM-ACA-0003',
+  'HM-TOP-0034': 'HM-ACA-0004',
+  'HM-TOP-0035': 'HM-ACA-0006',
+  'HM-TOP-0036': 'HM-ACA-0005',
+  'HM-TOP-0037': 'HM-ACA-0010',
+  'HM-TOP-0038': 'HM-ACA-0011',
+  'HM-TOP-0039': 'HM-ACA-0009'
+};
+const academyPoliticsTopic = Object.fromEntries(Object.entries(mergedAcademyTopics).map(([topicId, academyId]) => [academyId, topicId]));
+const northernAndFreeIds = ['HM-TOP-0040', 'HM-TOP-0041', 'HM-TOP-0042', 'HM-TOP-0043', 'HM-TOP-0044'];
 const wursArtWw1Record = {
   archiveId: 'HM-ACA-0001-WW1',
   baseId: 'HM-ACA-0001',
@@ -109,6 +122,7 @@ function getStanceView(record, id = stanceId) {
   const note = overlay?.uvNote || '';
   return {
     stance: overlays.stances[id],
+    title: overlay?.title || '',
     text: commentary || record.summary || record.details || '',
     official: !commentary,
     note,
@@ -175,6 +189,8 @@ function setStance(id) {
 }
 
 const modalStack = [];
+const inspectorHistory = [];
+let inspectorCurrent = null;
 const sideClose = document.querySelector('.inspector-close');
 function currentModal() { return modalStack.at(-1)?.node; }
 
@@ -206,6 +222,10 @@ function closeModal(restore = true) {
   const item = modalStack.pop();
   if (!item) return;
   if (item.node === optics) resetOpticsSession();
+  if (item.node === inspector) {
+    inspectorHistory.length = 0;
+    inspectorCurrent = null;
+  }
   syncModals();
   if (restore && item.restore?.isConnected) item.restore.focus({ preventScroll: true });
 }
@@ -252,13 +272,26 @@ function archiveAction(event) {
   return true;
 }
 
-function topicCards(items) {
-  return `<section class="card-grid topic-grid">${items.map(item=>`<article class="archive-card">${item.image ? `<img class="card-emblem" src="${item.image}" alt="${escapeHtml(item.name)}校徽">` : ''}<div class="card-top">${fileNo(item.archiveId)}${stamp(item.canonStatus,'conditional')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p><small>${escapeHtml(item.narrativeScope)}</small><button class="text-link" data-open="${item.archiveId}">阅读全文 →</button></article>`).join('')}</section>`;
+function archiveCover(item) {
+  if (!item.image) return '';
+  return `<div class="archive-card__cover">${assetFrame(item.image, `${item.name}校徽`, { slot: 'archive-cover-slot' })}</div>`;
+}
+function topicCards(items, unifiedCover = false) {
+  return `<section class="card-grid topic-grid${unifiedCover ? ' topic-grid--emblems' : ''}">${items.map(item=>`<article class="archive-card${item.image ? ' has-emblem-cover' : ''} clickable" data-open="${item.archiveId}">${archiveCover(item)}<div class="archive-card__body"><div class="card-top">${fileNo(item.archiveId)}${stamp(item.canonStatus, /条件|待|独立|创作/.test(item.canonStatus) ? 'conditional' : 'verified')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p><small>${escapeHtml(item.narrativeScope || item.camp || '')}</small><button type="button" class="text-link" data-open="${item.archiveId}">阅读全文 →</button></div></article>`).join('')}</section>`;
+}
+function politicsCatalogItems() {
+  const canonicalAcademies = D.academies;
+  const regionalExtras = northernAndFreeIds.map(entityById).filter(Boolean);
+  return [...canonicalAcademies, ...regionalExtras];
 }
 function topics() {
   return `${sectionHead('14','专题与扩展','从学院日常到未知空间，阅读近期补充的设定。主线历史、未来路线、创作方向与独立 IF 分别记录。','近期资料更新')}
     <nav class="topic-index" aria-label="专题目录">${D.topicGroups.map(group=>`<a href="#topic-${group.id}" data-topic-jump="${group.id}">${escapeHtml(group.name)}</a>`).join('')}</nav>
-    ${D.topicGroups.map(group=>`<section class="topic-section" id="topic-${group.id}"><div class="section-title"><div><p class="eyebrow">${group.id.toUpperCase()} / SETTING RECORDS</p><h2>${escapeHtml(group.name)}</h2><p>${escapeHtml(group.summary)}</p></div></div>${topicCards(D.topics.filter(item=>item.group===group.id))}</section>`).join('')}`;
+    ${D.topicGroups.map(group=>{
+      const isPolitics = group.id === 'politics';
+      const list = isPolitics ? politicsCatalogItems() : D.topics.filter(item=>item.group===group.id && !mergedAcademyTopics[item.archiveId]);
+      return `<section class="topic-section" id="topic-${group.id}"><div class="section-title"><div><p class="eyebrow">${group.id.toUpperCase()} / SETTING RECORDS</p><h2>${escapeHtml(group.name)}</h2><p>${escapeHtml(group.summary)}</p></div></div>${topicCards(list, isPolitics)}</section>`;
+    }).join('')}`;
 }
 
 function overview() {
@@ -287,7 +320,12 @@ function overview() {
 }
 
 function academyCard(item) {
-  return `<article class="academy-dossier clickable" data-open="${item.archiveId}"><div class="academy-dossier__visual">${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}校徽">` : '<span>NO EMBLEM</span>'}<small>${escapeHtml(item.archiveId)}</small></div><div class="academy-dossier__body"><div class="card-top"><span>${escapeHtml(item.camp)}</span>${stamp(item.archiveStatus, item.tone === 'red' ? 'red' : item.tone === 'amber' ? 'conditional' : 'verified')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p>${overlays.items[item.archiveId] ? stancePanel(item,true) : ''}<dl><div><dt>历史定位</dt><dd>${escapeHtml(item.former || '资料待补')}</dd></div><div><dt>游戏身份</dt><dd>${item.archiveGroup === 'regional' ? '地区学院档案' : item.playable === false ? '联邦体系学院 · 非独立可玩' : '核心学院势力'}</dd></div></dl><footer><span>${item.issues?.slice(0,2).map(escapeHtml).join(' / ') || '学院档案'}</span><b>进入学院档案 →</b></footer></div></article>`;
+  const isExtra = item.entityType === 'topic';
+  const campText = item.camp || (item.archiveId === 'HM-TOP-0044' ? '自由缓冲地区' : '联合自卫公约 · 西北四校');
+  const statusText = item.archiveStatus || (item.archiveId === 'HM-TOP-0044' ? '跨阵营自由地区' : '中立自治学院');
+  const formerText = item.former || (item.archiveId === 'HM-TOP-0044' ? '康科斯委员会 · 康科斯自卫队' : '学生会管理体制 · 西北四校');
+  const roleText = isExtra ? (item.archiveId === 'HM-TOP-0044' ? '自由地区档案' : '北方四校档案') : item.archiveGroup === 'regional' ? '地区学院档案' : item.playable === false ? '联邦体系学院 · 非独立可玩' : '核心学院势力';
+  return `<article class="academy-dossier clickable" data-open="${item.archiveId}"><div class="academy-dossier__visual">${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.name)}校徽">` : '<span>NO EMBLEM</span>'}<small>${escapeHtml(item.archiveId)}</small></div><div class="academy-dossier__body"><div class="card-top"><span>${escapeHtml(campText)}</span>${stamp(statusText, item.tone === 'red' ? 'red' : item.tone === 'amber' ? 'conditional' : 'verified')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p>${overlays.items[item.archiveId] ? stancePanel(item,true) : ''}<dl><div><dt>历史定位</dt><dd>${escapeHtml(formerText)}</dd></div><div><dt>游戏身份</dt><dd>${roleText}</dd></div></dl><footer><span>${item.issues?.slice(0,2).map(escapeHtml).join(' / ') || (item.archiveId === 'HM-TOP-0044' ? '跨阵营枢纽 / 康科斯委员会' : '联合自卫公约 / 学生会体制')}</span><b>进入学院档案 →</b></footer></div></article>`;
 }
 
 function orderedTimeline(events) {
@@ -307,10 +345,16 @@ function timeline(filter='全部') {
   <div class="timeline">${items.map(item => `<article class="timeline-row clickable" data-open="${item.archiveId}"><time>${escapeHtml(item.dateLabel)}</time><span class="timeline-pin"></span><div>${fileNo(item.archiveId)}<small>${item.eventType} · 精度：${item.datePrecision}</small><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p>${overlays.items[item.archiveId] ? stancePanel(item,true) : ''} </div></article>`).join('')}</div>`;
 }
 
-function academies() { const core=D.academies.filter(item=>item.playable!==false && item.archiveGroup!=='regional'), regional=D.academies.filter(item=>item.archiveGroup==='regional'), federal=D.academies.filter(item=>item.playable===false); return `${sectionHead('05','学院与势力','各所学院以各自的历史、治理结构与工业体系回应战后时代。学院身份与可玩势力身份分开记录。')}<div class="chapter-intro"><span>FACTION SELECT</span><p>选择一所学院，读取其历史定位、核心议题、关联人物与档案状态。</p><div>${stamp('正式设定')}${stamp('条件路线','conditional')}${stamp('非独立可玩','red')}</div></div><div class="section-title"><div><p class="eyebrow">PLAYABLE ACADEMIES</p><h2>1038 年核心学院</h2></div><span class="section-count">${String(core.length).padStart(2,'0')}</span></div><section class="academy-dossier-grid">${core.map(academyCard).join('')}</section><div class="section-title"><div><p class="eyebrow">REGIONAL ACADEMIES</p><h2>地区学院</h2><p>北方的资源与贸易网络，构成阿伦多另一侧的生活与政治。</p></div></div><section class="academy-dossier-grid">${regional.map(academyCard).join('')}</section><div class="section-title"><div><p class="eyebrow">FEDERAL AFFILIATES</p><h2>联邦学生会体系学院</h2><p>守望与公衡保留独立学院档案与校徽，但不作为独立可玩势力。</p></div><span class="section-count">${String(federal.length).padStart(2,'0')}</span></div><section class="academy-dossier-grid federal">${federal.map(academyCard).join('')}</section>`; }
+function academies() {
+  const core=D.academies.filter(item=>item.playable!==false && item.archiveGroup!=='regional');
+  const regional=D.academies.filter(item=>item.archiveGroup==='regional');
+  const extras=northernAndFreeIds.map(entityById).filter(Boolean);
+  const federal=D.academies.filter(item=>item.playable===false);
+  return `${sectionHead('05','学院与势力','各所学院以各自的历史、治理结构与工业体系回应战后时代。学院身份与可玩势力身份分开记录。')}<div class="chapter-intro"><span>FACTION SELECT</span><p>选择一所学院，读取其历史定位、核心议题、关联人物与档案状态。</p><div>${stamp('正式设定')}${stamp('条件路线','conditional')}${stamp('非独立可玩','red')}</div></div><div class="section-title"><div><p class="eyebrow">PLAYABLE ACADEMIES</p><h2>1038 年核心学院</h2></div><span class="section-count">${String(core.length).padStart(2,'0')}</span></div><section class="academy-dossier-grid">${core.map(academyCard).join('')}</section><div class="section-title"><div><p class="eyebrow">REGIONAL ACADEMIES</p><h2>地区学院与自由地区</h2><p>北境、科尔特、诺斯波特、联合自卫公约西北四校与康科斯自由地区，构成阿伦多另一侧的生活与政治。</p></div><span class="section-count">${String(regional.length + extras.length).padStart(2,'0')}</span></div><section class="academy-dossier-grid">${[...regional, ...extras].map(academyCard).join('')}</section><div class="section-title"><div><p class="eyebrow">FEDERAL AFFILIATES</p><h2>联邦学生会体系学院</h2><p>守望与公衡保留独立学院档案与校徽，但不作为独立可玩势力。</p></div><span class="section-count">${String(federal.length).padStart(2,'0')}</span></div><section class="academy-dossier-grid federal">${federal.map(academyCard).join('')}</section>`;
+}
 function mechanisms() { return `${sectionHead('03','世界基础机制','影响阿伦多人、社会与世界运行方式的基础设定。')}<section class="card-grid">${D.mechanisms.map(item => `<article class="archive-card clickable" data-open="${item.archiveId}"><div class="card-top">${fileNo(item.archiveId)}${stamp(item.canonStatus)}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p><footer><span>${escapeHtml(item.type)}</span><b>查看边界 ↗</b></footer></article>`).join('')}</section>`; }
 function society() { return `${sectionHead('04','社会行为倾向','总体行为参考不是个人性格判定规则。')}<div class="warning-file"><b>解释边界</b><p>${escapeHtml(D.society.warning)}</p></div><section class="card-grid compact">${D.society.groups.map(item => `<article class="archive-card"><div class="card-top">${stamp(item.status ?? '总体倾向', item.status ? 'verified' : 'conditional')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p></article>`).join('')}</section>`; }
-function organizations() { return `${sectionHead('06','组织档案','合作组织、军事联盟、学生组织与理事会体系内组织以独立实体保存。')}<section class="card-grid">${D.organizations.map(item => `<article class="archive-card organization-card clickable" data-open="${item.archiveId}">${item.image?`<img class="card-emblem" src="${item.image}" alt="${escapeHtml(item.name)}视觉标识">`:''}<div class="card-top">${fileNo(item.archiveId)}${stamp(item.type,'conditional')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p><footer><span>${escapeHtml(item.narrativeScope||item.canonStatus)}</span><b>打开档案 ↗</b></footer></article>`).join('')}</section>`; }
+function organizations() { return `${sectionHead('06','组织档案','合作组织、军事联盟、学生组织与理事会体系内组织以独立实体保存。')}<section class="card-grid topic-grid--emblems">${D.organizations.map(item => `<article class="archive-card organization-card${item.image ? ' has-emblem-cover' : ''} clickable" data-open="${item.archiveId}">${archiveCover(item)}<div class="archive-card__body"><div class="card-top">${fileNo(item.archiveId)}${stamp(item.type,'conditional')}</div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.summary)}</p><footer><span>${escapeHtml(item.narrativeScope||item.canonStatus)}</span><b>打开档案 ↗</b></footer></div></article>`).join('')}</section>`; }
 function governance() { return `${sectionHead('07','学院治理结构','管理机构、学生会与武装机关保持原始命名；资料未说明处不作补写。')}<details class="warning-file"><summary>各校管理主体与最高指挥通则</summary>${D.governancePrinciples.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</details><section class="governance-list">${D.governance.map(item => `<article><div>${fileNo(item.archiveId)}<h3>${escapeHtml(item.academy)}</h3>${item.academyId ? '<small>已连接学院实体</small>' : '<small>扩展学院 · 待建立完整实体</small>'}</div><dl><dt>管理结构</dt><dd>${escapeHtml(item.management)}</dd><dt>武装力量</dt><dd>${escapeHtml(item.armed)}</dd>${item.note ? `<dt>档案备注</dt><dd>${escapeHtml(item.note)}</dd>` : ''}</dl></article>`).join('')}</section>`; }
 
 function relations(year=1038) {
@@ -802,18 +846,34 @@ function renderTopicBody(item) {
 }
 
 function openEntity(id, opts = {}) {
-  const isWursWw1 = id === 'HM-ACA-0001' && opts?.era === 'ww1';
-  const item = isWursWw1 ? wursArtWw1Record : entityById(id); if (!item) return;
+  const isBack = Boolean(opts?._fromBack);
+  const resolvedId = opts?._raw ? id : (mergedAcademyTopics[id] ?? id);
+  const isWursWw1 = resolvedId === 'HM-ACA-0001' && opts?.era === 'ww1';
+  const item = isWursWw1 ? wursArtWw1Record : entityById(resolvedId); if (!item) return;
+  const drawerAlreadyOpen = currentModal() === inspector;
+  const nextEntry = { id: resolvedId, era: opts?.era || '' };
+  if (!drawerAlreadyOpen) {
+    inspectorHistory.length = 0;
+  } else if (!isBack && inspectorCurrent && (inspectorCurrent.id !== nextEntry.id || inspectorCurrent.era !== nextEntry.era)) {
+    inspectorHistory.push(inspectorCurrent);
+  }
+  inspectorCurrent = nextEntry;
+  const prevEntry = inspectorHistory.at(-1);
+  const prevTitle = prevEntry ? (recordById(prevEntry.id)?.name || prevEntry.id) : '';
+  const backButton = `<button type="button" class="sys-button inspector-back${prevEntry ? ' is-active' : ' is-disabled'}" data-inspector-back ${prevEntry ? `title="返回上一页：${escapeHtml(prevTitle)}"` : 'disabled aria-disabled="true"'}>← 返回上一页</button>`;
   const galleryKey = item.baseId || item.archiveId;
+  const mergedTopicId = !isWursWw1 ? academyPoliticsTopic[item.archiveId] : null;
+  const mergedTopic = mergedTopicId ? entityById(mergedTopicId) : null;
   let body = '';
-  if (item.entityType === 'academy') body = `<p class="detail-lead">${escapeHtml(item.details)}</p><div class="detail-meta"><div><small>阵营／归属</small>${escapeHtml(item.camp)}</div><div><small>历史定位</small>${escapeHtml(item.former)}</div><div><small>档案状态</small>${escapeHtml(item.archiveStatus)}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div><div><small>游戏状态</small>${isWursWw1?'一战时期档案':item.archiveGroup==='regional'?'地区学院档案':item.playable===false?'非独立可玩势力':'核心学院记录'}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>核心议题</h2><ul class="issue-list">${item.issues.map((value, index) => `<li><span>${String(index + 1).padStart(2, '0')} //</span> ${escapeHtml(value)}</li>`).join('')}</ul>${item.people.length ? `<h2>关联人物</h2><p>${item.people.map(escapeHtml).join(' · ')}</p>` : ''}`;
+  if (item.entityType === 'academy') body = `<p class="detail-lead">${escapeHtml(item.details)}</p><div class="detail-meta"><div><small>阵营／归属</small>${escapeHtml(item.camp)}</div><div><small>历史定位</small>${escapeHtml(item.former)}</div><div><small>档案状态</small>${escapeHtml(item.archiveStatus)}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div><div><small>游戏状态</small>${isWursWw1?'一战时期档案':item.archiveGroup==='regional'?'地区学院档案':item.playable===false?'非独立可玩势力':'核心学院记录'}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>核心议题</h2><ul class="issue-list">${item.issues.map((value, index) => `<li><span>${String(index + 1).padStart(2, '0')} //</span> ${escapeHtml(value)}</li>`).join('')}</ul>${item.people.length ? `<h2>关联人物</h2><p>${item.people.map(escapeHtml).join(' · ')}</p>` : ''}${mergedTopic ? `<h2>学院政治与社会全档</h2><div class="topic-prose">${renderTopicBody(mergedTopic)}</div>` : ''}`;
   if (item.entityType === 'person') body = `<div class="detail-meta"><div><small>身份</small>${escapeHtml(item.role)}</div><div><small>所属</small>${escapeHtml(item.affiliation)}</div>${item.narrativeScope ? `<div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div>` : ''}</div><h2>已知记录</h2><p>${escapeHtml(item.summary)}</p>${item.details ? `<p>${escapeHtml(item.details)}</p>` : ''}<div class="warning-file"><b>资料边界</b><p>该人物档案仅依据当前资料，尚未确认的姓名、性格与经历不会补写。</p></div>`;
-  if (item.entityType === 'organization') body = `<div class="detail-meta"><div><small>组织类型</small>${escapeHtml(item.type)}</div><div><small>所属体系</small>${escapeHtml(item.parentName||'独立组织记录')}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope||'1038年既成历史')}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>组织摘要</h2><p>${escapeHtml(item.summary)}</p>`;
+  if (item.entityType === 'organization') body = `<div class="detail-meta"><div><small>组织类型</small>${escapeHtml(item.type)}</div><div><small>所属体系</small>${escapeHtml(item.parentName||'独立组织记录')}</div><div><small>叙事范围</small>${escapeHtml(item.narrativeScope||'1038年既成历史')}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>组织摘要</h2><p>${escapeHtml(item.summary)}</p>${visualGallery('辅助徽章', visualManifest?.auxiliaryEmblems[item.archiveId])}`;
   if (item.entityType === 'event') body = `<div class="detail-meta"><div><small>纪年</small>${escapeHtml(item.dateLabel)}</div><div><small>时间精度</small>${item.datePrecision}</div><div><small>事件类型</small>${item.eventType}</div><div><small>设定状态</small>${item.canonStatus}</div></div><h2>已确认记录</h2><p>${escapeHtml(item.summary)}</p>`;
   if (item.entityType === 'mechanism') body = `<p class="detail-lead">${escapeHtml(item.details)}</p><h2>能力边界</h2><ul>${item.limits.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul><h2>影响因素</h2><p>${escapeHtml(item.factors)}</p><h2>特殊个体</h2><p>${escapeHtml(item.exception)}</p>`;
   if (item.entityType === 'route') body = `<div class="warning-file"><b>${escapeHtml(item.status)}</b><p>本条属于未来路线档案，不写入1038年既成历史。</p></div><h2>路线摘要</h2><p>${escapeHtml(item.summary)}</p>${visualGallery('辅助徽章', visualManifest?.auxiliaryEmblems[item.archiveId])}`;
   if (item.entityType === 'topic') body = `<div class="detail-meta"><div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div><div><small>资料来源</small>${escapeHtml(item.sourceFile)}</div></div><div class="topic-prose">${renderTopicBody(item)}</div>`;
-  if (item.topicIds?.length) body += `<h2>更新专题</h2><div class="topic-related">${item.topicIds.map(id=>{const topic=entityById(id);return `<button class="text-link" data-related-topic="${id}">${escapeHtml(topic.name)} →</button>`;}).join('')}</div>`;
+  const relatedTopicIds = (item.topicIds ?? []).filter(tid => tid !== mergedTopicId);
+  if (relatedTopicIds.length) body += `<h2>更新专题</h2><div class="topic-related">${relatedTopicIds.map(tid=>{const topic=entityById(tid);return `<button type="button" class="text-link" data-related-topic="${tid}">${escapeHtml(topic.name)} →</button>`;}).join('')}</div>`;
   if (item.entityType === 'academy') {
     body += `<div class="space-actions dossier-links">${academyEquipmentButton(isWursWw1 ? entityById('HM-ACA-0001') : item)}${visualManifest.academyGalleries[galleryKey] ? `<button class="sys-button" type="button" data-terminal-jump="blade-array" data-target="gallery:${galleryKey}">进入学院群像</button>` : ''}</div>`;
     body += visualGallery('学院群像', visualManifest?.academyGalleries[galleryKey]);
@@ -831,14 +891,15 @@ function openEntity(id, opts = {}) {
     const split = body.indexOf('<h2>');
     const left = split < 0 ? body : body.slice(0, split);
     const right = split < 0 ? '' : body.slice(split);
-    setInspectorContent(`<header class="binder-topbar">${fileNo(item.archiveId)}<button type="button" class="sys-button" data-optics-uv aria-pressed="${uv.latched}">UV-365</button></header>
+    setInspectorContent(`<header class="binder-topbar"><div class="inspector-nav-left">${backButton}${fileNo(item.archiveId)}</div><button type="button" class="sys-button" data-optics-uv aria-pressed="${uv.latched}">UV-365</button></header>
       <div class="binder-spread"><section class="binder-page binder-page-left">${banner}<h1>${title}</h1><p>${escapeHtml(item.summary || '')}</p>${left.replace('detail-meta','detail-meta meta-grid-2x3').replaceAll('<div><small>','<div class="meta-plaque"><small class="meta-label">')}</section>
       <div class="binder-spine" aria-hidden="true"><i class="spine-clip"></i><i class="spine-clip"></i><i class="spine-clip"></i></div>
       <section class="binder-page binder-page-right">${right.replaceAll('<li>','<li class="issue-item">')}<div class="appendix-box">${stancePanel(item,false,true)}</div></section></div>`);
     showInspector();
     return;
   }
-  setInspectorContent(`<header class="dossier-banner">${banner}<div class="dossier-stamp" data-stance-record="${item.archiveId}" data-stance-mode="stamp"><span class="classified-stamp">${escapeHtml(comment.stance.stamp)}</span></div></header>
+  setInspectorContent(`<header class="dossier-topbar"><div class="inspector-nav-left">${backButton}${fileNo(item.archiveId)}</div></header>
+    <header class="dossier-banner">${banner}<div class="dossier-stamp" data-stance-record="${item.archiveId}" data-stance-mode="stamp"><span class="classified-stamp">${escapeHtml(comment.stance.stamp)}</span></div></header>
     <div class="dossier-content"><div class="detail-header">${fileNo(item.archiveId)}${stamp(item.canonStatus, item.canonStatus === '正式设定' ? 'verified' : 'conditional')}<h1>${title}</h1><p>${escapeHtml(item.summary || '')}</p></div>${body}
     <footer class="dossier-footer">${watermark}<div>${stancePanel(item)}${comment.note ? '<button class="sys-button" type="button" data-optics-uv aria-pressed="' + uv.latched + '">UV-365</button>' : ''}</div></footer></div>`);
   showInspector();
@@ -902,15 +963,20 @@ function stopTemporaryUv() {
 }
 
 const typeNames = {academy:'学院', person:'人物', organization:'组织', event:'事件', mechanism:'机制', route:'未来路线', equipment:'装备', topic:'专题'};
-const searchEntries = [...D.entities, ...D.equipmentRecords].map(item => ({
-  item, text: JSON.stringify(item).toLowerCase(),
-  names: [item.name,item.model,...(item.aliases ?? [])].filter(Boolean).map(value => value.toLowerCase())
-}));
+const searchEntries = [...D.entities.filter(item => !mergedAcademyTopics[item.archiveId]), ...D.equipmentRecords].map(item => {
+  const mergedId = academyPoliticsTopic[item.archiveId];
+  const merged = mergedId ? entityById(mergedId) : null;
+  return {
+    item,
+    text: (JSON.stringify(item) + (merged ? ' ' + JSON.stringify(merged) : '')).toLowerCase(),
+    names: [item.name, item.model, ...(item.aliases ?? []), ...(merged?.aliases ?? [])].filter(Boolean).map(value => value.toLowerCase())
+  };
+});
 
 function renderSearch() {
   const query = search.value.trim().toLowerCase();
   if (!query) {
-    searchPanel.innerHTML = `<p class="search-caption">检索 ${D.entities.length} 个档案实体及 ${D.equipmentRecords.length} 条装备记录。</p>`;
+    searchPanel.innerHTML = `<p class="search-caption">检索 ${searchEntries.length - D.equipmentRecords.length} 个去重档案实体及 ${D.equipmentRecords.length} 条装备记录。</p>`;
     return;
   }
   const rank = names => names.includes(query) ? 0 : names.some(name => name.startsWith(query)) ? 1 : names.some(name => name.includes(query)) ? 2 : 3;
@@ -935,7 +1001,10 @@ function setMobileMenu(expanded) {
 }
 directory.innerHTML = `<div class="directory-head"><strong>完整档案目录</strong><button type="button" class="sys-button" data-close-directory aria-label="关闭目录">×</button></div>
   <div class="directory-routes">${Object.entries(viewLabels).map(([id,label]) => `<a href="#${id}">${label}</a>`).join('')}</div>
-  <div class="directory-topic-grid">${D.topicGroups.map(group => `<details><summary>${escapeHtml(group.name)}</summary><div>${D.topics.filter(item => item.group === group.id).map(item => `<button type="button" data-open="${item.archiveId}">${escapeHtml(item.name)}</button>`).join('')}</div></details>`).join('')}</div>`;
+  <div class="directory-topic-grid">${D.topicGroups.map(group => {
+    const items = group.id === 'politics' ? politicsCatalogItems() : D.topics.filter(item => item.group === group.id && !mergedAcademyTopics[item.archiveId]);
+    return `<details><summary>${escapeHtml(group.name)}</summary><div>${items.map(item => `<button type="button" data-open="${item.archiveId}">${escapeHtml(item.name)}</button>`).join('')}</div></details>`;
+  }).join('')}</div>`;
 
 document.querySelector('#menuBtn').onclick = () => setMobileMenu(directory.hidden);
 document.querySelector('#uvBtn').onclick = toggleUv;
@@ -965,6 +1034,11 @@ header.addEventListener('click', event => {
   openEntity(button.dataset.open);
 });
 inspector.addEventListener('click', event => {
+  if (event.target.closest('[data-inspector-back]')) {
+    const prev = inspectorHistory.pop();
+    if (prev) openEntity(prev.id, { ...(prev.era ? { era: prev.era } : {}), _fromBack: true });
+    return;
+  }
   if (event.target.closest('[data-optics-uv]')) toggleUv(event);
   else if(!spatial.click(event))archiveAction(event);
 });

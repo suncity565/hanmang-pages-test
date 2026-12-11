@@ -14,8 +14,12 @@ window.SYS774_MAP_COORDS = {
     'HM-ACA-0010': [49.8, 39.2],
     'HM-ACA-0011': [68.2, 32.0]
   },
+  regions: {
+    born: [49.4, 35.4],
+    'HM-TOP-0044': [48.2, 49.6]
+  },
   organizations: {
-    'HM-ORG-0001': [38.0, 41.5],
+    'HM-ORG-0001': [52.8, 50.0],
     'HM-ORG-0002': [61.3, 61.2],
     'HM-ORG-0003': [60.0, 68.0],
     'HM-ORG-0004': [36.0, 66.0],
@@ -25,8 +29,8 @@ window.SYS774_MAP_COORDS = {
     'HM-ORG-0008': [40.2, 76.4]
   },
   historical: {
-    'ww1-early': { 'HM-ACA-0001': [44.10, 78.30], 'HM-ACA-0005': [57.70, 48.00] },
-    'ww1-late': { 'HM-ACA-0011': [68.55, 34.70], 'HM-ACA-0009': [44.70, 27.00] }
+    'ww1-early': { 'HM-ACA-0001': [44.10, 78.30], 'HM-ACA-0005': [57.80, 46.80], 'HM-ACA-0011': [67.60, 33.00] },
+    'ww1-late': { 'HM-ACA-0001': [44.10, 78.30], 'HM-ACA-0005': [57.80, 46.80], 'HM-ACA-0011': [67.60, 33.00] }
   },
   // Schematic connections reconstructed from the dated dossier and event.
   lines: [

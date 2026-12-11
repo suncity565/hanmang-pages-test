@@ -984,6 +984,35 @@ window.HANMANG_UPDATES = [
     D.visuals.push({archiveId:`HM-IMG-${String(20+index).padStart(4,'0')}`,name:school.name+'校徽',entityName:school.name,entityId:academy.archiveId,src:school.image,assetType:'校徽',displayRole:'学院识别',canonStatus:'正式设定',sourceStatus:'作者提供原图',versionIntroduced:'v0.8',sourceFile:school.sourceFile});
     D.sources.push({archiveId:`HM-SRC-${String(D.sources.length+1).padStart(4,'0')}`,name:school.sourceFile,entityType:'source',sourceType:'视觉资料',archiveStatus:'作者提供原图已整合',access:'网站展示校徽原图'});
   });
+  const politicsImages = {
+    '乌尔斯艺术学院/高级中学': 'assets/wurs-high-emblem.png',
+    '协和联合学院': 'assets/concord-emblem.png',
+    '阿克森中学': 'assets/aksen-emblem.png',
+    '砺锋中学': 'assets/lifeng-emblem.png',
+    '维里斯中学': 'assets/viris-emblem.png',
+    '铁律书院': 'assets/iron-emblem.png',
+    '凯普沃德中学': 'assets/capeward-emblem.png',
+    '普林韦尔学院': 'assets/plainwell-emblem.png',
+    '斯通沃尔学园': 'assets/stonewall-emblem.png',
+    '布伦特中学': 'assets/brent-emblem.png',
+    '康科斯自由地区': 'assets/concos-emblem.png'
+  };
+  records.forEach(item => {
+    if (item.group === 'politics' && politicsImages[item.name]) item.image = politicsImages[item.name];
+  });
+  [
+    ['HM-IMG-0023', '凯普沃德中学校徽', '凯普沃德中学', 'assets/capeward-emblem.png', '凯普沃德.png'],
+    ['HM-IMG-0024', '普林韦尔中学校徽', '普林韦尔中学', 'assets/plainwell-emblem.png', '普林韦尔.png'],
+    ['HM-IMG-0025', '斯通沃尔中学校徽', '斯通沃尔中学', 'assets/stonewall-emblem.png', '斯通沃尔.png'],
+    ['HM-IMG-0026', '布伦特中学校徽', '布伦特中学', 'assets/brent-emblem.png', '布伦特.png'],
+    ['HM-IMG-0027', '康科斯自由地区标识', '康科斯自由地区', 'assets/concos-emblem.png', '康科斯自由地区.png']
+  ].forEach(([archiveId, name, entityName, src, sourceFile]) => {
+    D.visuals.push({
+      archiveId, name, entityName, entityId: null, src,
+      assetType: '校徽', displayRole: '学院与地区识别', canonStatus: '正式设定',
+      sourceStatus: '作者提供原图', versionIntroduced: 'v0.10', sourceFile
+    });
+  });
   const groups = {
     history:['世界历史','合作、分裂、战争与战后危机；叙述未给出的日期不补写。'],
     politics:['学院政治与社会','治理、教育、生活与派系。正文中的未来可能性不代表开局已发生。'],
