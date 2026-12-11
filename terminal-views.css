@@ -322,3 +322,44 @@ body.uv-active .evidence-wire-secret path { stroke:var(--uv-crimson); filter:dro
 .map-pin--conditional[data-map-pin="HM-ACA-0008"] .conditional-pin {right:auto;left:0}
 .blade-content .school-standard img {object-fit:contain}
 .blade-school .blade-government {line-height:1.65;font-size:.88rem;color:#c6c9ca}
+
+@media (max-width: 768px) {
+  body.mode-spatial #app .blade-content--gallery {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100%;
+    min-height: 0 !important;
+    padding: 12px !important;
+    background: #0C1016;
+  }
+  body.mode-spatial #app .blade-content--gallery .blade-portrait {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: 55vh !important;
+    max-height: 55dvh !important;
+    aspect-ratio: auto !important;
+    background: #090C10;
+    border: 1px solid #27303A;
+    overflow: hidden;
+  }
+  body.mode-spatial #app .blade-content--gallery .blade-portrait > .asset-image {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 55vh !important;
+    max-height: 55dvh !important;
+    object-fit: contain !important;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 640px) {
+  body.mode-spatial :is(.map-camera,#mapCamera,.map-world) {
+    touch-action: none;
+    overscroll-behavior: contain;
+  }
+}

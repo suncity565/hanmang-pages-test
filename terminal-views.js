@@ -2,7 +2,7 @@ window.createTerminalViews = function createTerminalViews(api) {
   const { data, manifest, app, escapeHtml: h, assetFrame, assetUrl, stancePanel, stamp, orderedTimeline, focusRoute, academyEquipmentButton } = api;
   const coordinates = window.SYS774_MAP_COORDS;
   const read = id => data.entities.find(item => item.archiveId === id);
-  const motion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const navButton = (label, jump, id = '') => `<button type="button" class="sys-button" data-terminal-jump="${jump}" data-target="${id}">${label}</button>`;
   const openButton = (label, id) => `<button type="button" class="sys-button" data-open="${id}">${label}</button>`;
   const choose = (label, key, value, active) => `<button type="button" class="sys-button" data-space="${key}" data-value="${value}" aria-pressed="${String(active)}">${label}</button>`;
@@ -102,6 +102,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     [1038,'砺铁秘密协定曝光','academies']
   ];
   const map = { id:'academies', year:1037, holo:true, markers:true, organizations:false, lines:true, pulses:true, calibrating:false,
+    mobileLayersOpen:false, mobileBriefOpen:false,
     selected:data.academies[0].archiveId, coords:{}, zoom:1, x:0, y:0, highlighted:'', showFuture:false };
   const mapWidth=2752, mapHeight=1536;
   const scenarioMaps = manifest.maps[0]?.scenarios ?? [];
@@ -336,7 +337,9 @@ window.createTerminalViews = function createTerminalViews(api) {
     const legendHtml = scenarioLegendMarkup();
     return `<section class="space-shell map-shell map-stage"><div class="map-glitch-overlay" aria-hidden="true"></div>
       <div class="map-console">
-        <aside class="layer-panel">
+        <button type="button" class="sys-button map-mobile-fab" data-space="map-mobile-layers" aria-controls="mapLayers" aria-expanded="${map.mobileLayersOpen}">图层 / 格局</button>
+        <aside id="mapLayers" class="layer-panel${map.mobileLayersOpen ? ' is-mobile-open' : ''}">
+          <div class="map-mobile-layer-close"><button type="button" class="sys-button" data-space="map-mobile-layers" data-value="close">× 收起</button></div>
           <div class="chamfer-box"><div class="chamfer-inner">
             <fieldset><legend>历史与实绘底图</legend>${manifest.maps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
             <fieldset><legend>未来 / 条件格局</legend>${scenarioMaps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
@@ -374,23 +377,59 @@ window.createTerminalViews = function createTerminalViews(api) {
         </div>
       </div>
       <div class="map-timeline-deck chamfer" role="group" aria-label="活体纪年推演">
-        <div class="tl-cell"><strong class="big-year-num"></strong><span class="alondo-era">ALONDO ERA</span><div class="tension-meta"><span>TENSION</span><output></output></div><div class="tension-track"><div class="tension-fill"></div></div></div>
+        <div class="tl-cell"><strong class="big-year-num"></strong><span class="alondo-era">ALONDO ERA</span><div class="tension-meta"><span>TENSION</span><output></output></div><div class="tension-track"><div class="tension-fill"></div></div><button type="button" class="sys-button map-mobile-brief-btn" data-space="map-mobile-brief" aria-controls="mapBrief" aria-expanded="${map.mobileBriefOpen}">简报</button></div>
         <div class="tl-cell"><div class="tl-detents">${mapYears.map(([year,label])=>`<button class="tl-year-btn" type="button" data-space="map-year" data-value="${year}" aria-pressed="${map.year===year}" title="${label}"><i class="tl-diamond"></i>${year}</button>`).join('')}</div>
-          <button type="button" class="autoplay-btn" data-space="map-play" aria-pressed="false">▶ 自动推演</button></div>
-        <div class="tl-cell timeline-briefing-box"><div class="briefing-header"><strong class="briefing-title"></strong><a href="#relations">关系档案 ↗</a></div><p class="briefing-desc"></p></div>
+          <button type="button" class="autoplay-btn" data-space="map-play" aria-label="自动推演" aria-pressed="false">▶ 自动推演</button></div>
+        <div id="mapBrief" class="tl-cell timeline-briefing-box${map.mobileBriefOpen ? ' is-mobile-open' : ''}"><div class="briefing-header"><strong class="briefing-title"></strong><a href="#relations">关系档案 ↗</a></div><p class="briefing-desc"></p></div>
       </div>
       </section>`;
   }
 
   const mapDom = () => app.querySelector('.map-camera');
+  const isNarrowMap = () => (typeof window.innerWidth === 'number' ? window.innerWidth : 1440) <= 640;
+
+  function mapMetrics(camera) {
+    const rect = camera.getBoundingClientRect?.();
+    const width = rect?.width || 1280;
+    const height = rect?.height || 720;
+    const narrow = isNarrowMap();
+    if (!narrow) {
+      return { rect, width, height, fit: Math.max(width / mapWidth, height / mapHeight), baseY: 0, narrow };
+    }
+    const deckHeight = app.querySelector('.map-timeline-deck')?.getBoundingClientRect?.()?.height || 92;
+    const topPad = 48;
+    const safeHeight = Math.max(200, height - deckHeight - topPad);
+    const fit = Math.min(width / (mapWidth * .60), safeHeight / (mapHeight * .84));
+    const baseY = (topPad - deckHeight) / 2 - 10;
+    return { rect, width, height, fit, baseY, narrow };
+  }
+
+  function updateMobileMapPanels() {
+    app.querySelector('#mapLayers')?.classList.toggle('is-mobile-open', map.mobileLayersOpen);
+    app.querySelector('#mapBrief')?.classList.toggle('is-mobile-open', map.mobileBriefOpen);
+    app.querySelector('.map-mobile-fab')?.setAttribute('aria-expanded', String(map.mobileLayersOpen));
+    app.querySelector('.map-mobile-brief-btn')?.setAttribute('aria-expanded', String(map.mobileBriefOpen));
+  }
+
+  function revealMapYears() {
+    if (!isNarrowMap()) return;
+    const rail = app.querySelector('.tl-detents');
+    const year = rail?.querySelector(`[data-value="${map.year}"]`);
+    const bounds = rail?.getBoundingClientRect?.();
+    const target = year?.getBoundingClientRect?.();
+    if (!bounds || !target) return;
+    if (map.year === 1037 || map.year === 1038) rail.scrollLeft = rail.scrollWidth;
+    else if (target.left < bounds.left) rail.scrollLeft += target.left - bounds.left - 4;
+    else if (target.right > bounds.right) rail.scrollLeft += target.right - bounds.right + 4;
+  }
+
   function applyMapCamera(smooth=false) {
     const camera=mapDom();
     if(!camera)return;
     const world=camera.querySelector('.map-world');
-    const {width,height}=camera.getBoundingClientRect();
-    const fit=Math.max(width/mapWidth,height/mapHeight);
+    const {width,height,fit,baseY,narrow}=mapMetrics(camera);
     const scale=fit*map.zoom;
-    world.style.setProperty('--pin-scale',1/scale);
+    world.style.setProperty('--pin-scale',(narrow ? .86 : 1)/scale);
     world.classList.toggle('is-enlarged',map.zoom>1.45);
     const deskEl = app.querySelector('.map-desk');
     const isFed = isFederation() && map.holo;
@@ -405,14 +444,16 @@ window.createTerminalViews = function createTerminalViews(api) {
     }
     const xMax=Math.max(width*.2,(mapWidth*scale-width)/2+width*.22);
     const yMax=Math.max(height*.2,(mapHeight*scale-height)/2+height*.22);
-    map.x=Math.max(-xMax,Math.min(xMax,map.x));
-    map.y=Math.max(-yMax,Math.min(yMax,map.y));
+    const panX = narrow ? Math.max(xMax, mapWidth * scale / 2) : xMax;
+    const panY = narrow ? Math.max(yMax, mapHeight * scale / 2) : yMax;
+    map.x=Math.max(-panX,Math.min(panX,map.x));
+    map.y=Math.max(-panY,Math.min(panY,map.y));
     world.classList.toggle('map-world--smooth',smooth&&motion());
-    world.style.transform=`translate3d(${map.x}px,${map.y}px,0) scale(${scale})`;
+    world.style.transform=`translate3d(${map.x}px,${map.y + baseY}px,0) scale(${scale})`;
     const status=app.querySelector('#mapReadout');
     const lat = 46.2 + map.y / (mapHeight * scale) * 180;
     const lon = 118.4 - map.x / (mapWidth * scale) * 360;
-    status.textContent=`LAT ${Math.abs(lat).toFixed(1)}°${lat < 0 ? 'S' : 'N'} // LON ${Math.abs(lon).toFixed(1)}°${lon < 0 ? 'W' : 'E'} // ${map.zoom.toFixed(2)}x`;
+    status.textContent=narrow ? `${map.zoom.toFixed(2)}x` : `LAT ${Math.abs(lat).toFixed(1)}°${lat < 0 ? 'S' : 'N'} // LON ${Math.abs(lon).toFixed(1)}°${lon < 0 ? 'W' : 'E'} // ${map.zoom.toFixed(2)}x`;
     updateBriefing();
     api.syncUv();
   }
@@ -525,11 +566,14 @@ window.createTerminalViews = function createTerminalViews(api) {
     map.id=step[2];
     Object.assign(map,{zoom:1,x:0,y:0});
     updateMap();
+    revealMapYears();
   }
   function zoomMap(factor, clientX, clientY) {
-    const rect=mapDom().getBoundingClientRect();
-    const x=clientX===undefined?0:clientX-rect.left-rect.width/2;
-    const y=clientY===undefined?0:clientY-rect.top-rect.height/2;
+    const camera = mapDom();
+    if (!camera) return;
+    const {rect,width,height,baseY}=mapMetrics(camera);
+    const x=clientX===undefined?0:clientX-(rect?.left ?? 0)-width/2;
+    const y=clientY===undefined?0:clientY-(rect?.top ?? 0)-height/2-baseY;
     const next=Math.max(.65,Math.min(3.2,map.zoom*factor));
     const ratio=next/map.zoom;
     map.x=x+(map.x-x)*ratio;
@@ -540,9 +584,10 @@ window.createTerminalViews = function createTerminalViews(api) {
   function focusMap(id) {
     const camera=mapDom(), source=mapPoint(id);
     if(!camera||!source)return;
-    const bounds=camera.getBoundingClientRect();
+    const {width,height,fit,narrow}=mapMetrics(camera);
     map.zoom=Math.max(1.18,map.zoom);
-    const scale=Math.min(bounds.width/mapWidth,bounds.height/mapHeight)*map.zoom;
+    // Mobile focus centers the pin in the safe area established by the camera's baseY.
+    const scale=(narrow ? fit : Math.min(width/mapWidth,height/mapHeight))*map.zoom;
     map.x=(50-source[0])*mapWidth*scale/100;
     map.y=(50-source[1])*mapHeight*scale/100;
     camera.querySelectorAll('[data-map-pin]').forEach(pin=>pin.classList.toggle('is-localized',pin.dataset.mapPin===id));
@@ -583,6 +628,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     const camera=mapDom();
     if(!camera)return;
     applyMapCamera();
+    revealMapYears();
     updateUv(0,0,false);
     const markLinks=id=>{
       const labels=[];
@@ -973,7 +1019,12 @@ window.createTerminalViews = function createTerminalViews(api) {
     void next.offsetWidth;
     next.classList.add('is-active','blade-slice--active');
     next.querySelector('.blade-handle').setAttribute('aria-expanded','true');
-    if (restore) next.focus({preventScroll:true});
+    if (restore) {
+      if ((typeof window.innerWidth === 'number' ? window.innerWidth : 1440) <= 640) {
+        next.querySelector('.blade-handle')?.scrollIntoView?.({block:'nearest'});
+      }
+      next.focus({preventScroll:true});
+    }
     api.syncUv();
   }
   function bindBlade() {
@@ -1046,6 +1097,19 @@ window.createTerminalViews = function createTerminalViews(api) {
       case 'ice-mode':ice.mode=value;rerenderButton();break;
       case 'ice-era':Object.assign(ice,{mode:'spatial',era:Number(value),depth:0});rerenderButton();break;
       case 'ice-depth':iceDepth(Number(value));break;
+      case 'map-mobile-layers':
+        if (!isNarrowMap()) return false;
+        map.mobileLayersOpen = value !== 'close' && !map.mobileLayersOpen;
+        if (map.mobileLayersOpen) map.mobileBriefOpen = false;
+        updateMobileMapPanels();
+        if (value === 'close') app.querySelector('.map-mobile-fab')?.focus({preventScroll:true});
+        break;
+      case 'map-mobile-brief':
+        if (!isNarrowMap()) return false;
+        map.mobileBriefOpen = !map.mobileBriefOpen;
+        if (map.mobileBriefOpen) map.mobileLayersOpen = false;
+        updateMobileMapPanels();
+        break;
       case 'map-base':
         stopPlayback();
         map.id=value;
@@ -1055,7 +1119,13 @@ window.createTerminalViews = function createTerminalViews(api) {
         else if(value==='terrain' && isScenario()) map.year=1037;
         if(isScenario()){map.holo=true;Object.assign(map,{zoom:1,x:0,y:0});}
         else if(!hasHolo())map.holo=false;
+        if (isNarrowMap() && map.mobileLayersOpen) {
+          map.mobileLayersOpen = false;
+          updateMobileMapPanels();
+          app.querySelector('.map-mobile-fab')?.focus({preventScroll:true});
+        }
         updateMap();
+        revealMapYears();
         break;
       case 'map-tone':if(isScenario()){map.id='academies';map.holo=false;}else{map.holo=!map.holo;if(map.holo&&!hasHolo())map.id='academies';}updateMap();break;
       case 'map-layer':map[value]=!map[value];updateMap();break;

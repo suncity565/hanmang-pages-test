@@ -1822,7 +1822,6 @@ body.mode-spatial .desk-viewport {
     }
 
     @media (max-width: 900px) {
-      body.mode-spatial .slices-gallery { flex-direction: column; overflow-y: auto; }
       body.mode-spatial .blade-slice { flex: none !important; min-height: 76px; height: auto; border-right: none; border-bottom: 1px solid var(--border-steel); }
       body.mode-spatial .blade-slice.is-active { min-height: 440px; }
       body.mode-spatial .slice-collapsed { flex-direction: row; padding: 14px 20px; }
@@ -2676,9 +2675,6 @@ body.mode-spatial #optics .optics-specs .stance-panel { margin-top:14px; }
 @media (max-width:960px) {
   body.mode-spatial:has(#inspector.open) .map-stage :is(.map-timeline-deck,.map-zoom-box) { right:18px; }
 }
-@media (max-width:900px) {
-  body.mode-spatial .slices-gallery { flex-direction:row; overflow:hidden; }
-}
 
 body.mode-spatial .map-glitch-overlay { position:absolute; z-index:95; }
 body.mode-spatial .evidence-item .treaty-body { background:linear-gradient(150deg,#252421,#191918 58%,#141517); }
@@ -3075,3 +3071,374 @@ body.mode-spatial .blade-slice .blade-intel { border-inline:0; background:transp
   body.mode-spatial .blade-slice .slice-v-code { margin-top:36px; }
 }
 body.mode-spatial .equip-card .equip-faction-tag { margin-top:2px; }
+
+/* Mobile controls are absent from the desktop layout. */
+body.mode-spatial :is(.map-mobile-fab,.map-mobile-layer-close,.map-mobile-brief-btn) { display: none; }
+
+@media (max-width: 768px) {
+  html:has(body.mode-spatial), body.mode-spatial {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  body.mode-spatial { --topbar-h: 92px; }
+  body.mode-spatial #sidebar { display: grid; height: var(--topbar-h); min-height: var(--topbar-h); }
+  body.mode-spatial .stance-pill[aria-pressed="true"]::after { bottom: 0; }
+  body.mode-spatial main#main { top: var(--topbar-h); }
+  body.mode-spatial .binder-shell {
+    max-height: calc(100vh - 70px);
+    max-height: calc(100dvh - 70px);
+  }
+  body.mode-spatial:has(#app[data-view="war-map"]) #inspector {
+    top: var(--topbar-h);
+    height: calc(100vh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h));
+  }
+  body.mode-spatial #inspector.is-binder {
+    height: min(790px,calc(100vh - 76px));
+    height: min(790px,calc(100dvh - 76px));
+  }
+  body.mode-spatial .desk-bottom-hud {
+    height: calc(30px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body.mode-spatial #app[data-view="overview"] .atlas-shortcuts {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body.mode-spatial .blade-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  body.mode-spatial .blade-shell > .space-bar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    gap: 6px;
+    padding: 8px 10px;
+    clip-path: none;
+    border: 0;
+    border-bottom: 1px solid #27303A;
+    z-index: 20;
+  }
+  body.mode-spatial .blade-shell > .space-bar::-webkit-scrollbar { display: none; }
+  body.mode-spatial .blade-shell > .space-bar .sys-button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+  }
+  body.mode-spatial .slices-gallery {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  body.mode-spatial .slices-gallery .blade-slice {
+    flex: 0 0 auto !important;
+    width: 100%;
+    height: auto;
+    min-height: 56px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-steel);
+    display: flex;
+    flex-direction: column;
+  }
+  body.mode-spatial .slices-gallery .blade-slice.is-active { min-height: 56px; }
+  body.mode-spatial .blade-slice .slice-collapsed,
+  body.mode-spatial .blade-slice.is-active .slice-collapsed {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 54px;
+    padding: 10px 14px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  body.mode-spatial .blade-slice.is-active .slice-collapsed {
+    border-bottom: 1px solid #27303A;
+    background: #141A22;
+  }
+  body.mode-spatial .blade-slice :is(.slice-v-code,.slice-v-title) {
+    writing-mode: horizontal-tb;
+    margin: 0;
+    letter-spacing: .06em;
+  }
+  body.mode-spatial .blade-slice .slice-v-title {
+    flex: 1;
+    font-size: 16px;
+    text-align: left;
+  }
+  body.mode-spatial .blade-slice .slice-expanded,
+  body.mode-spatial .blade-slice.is-active .slice-expanded {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 12px 16px;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body.mode-spatial .blade-slice .blade-school { gap: 16px; }
+  body.mode-spatial .blade-people {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+    grid-template-columns: 1fr;
+  }
+  body.mode-spatial .blade-gallery-caption {
+    position: relative !important;
+    inset: auto !important;
+    width: 100%;
+    min-height: 0 !important;
+    padding: 8px 0 0 !important;
+    background: transparent !important;
+    z-index: 10;
+    pointer-events: auto;
+  }
+  body.mode-spatial .blade-gallery-caption .space-actions button {
+    min-height: 40px;
+    padding: 8px 12px;
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+  }
+  body.mode-spatial #optics .lightbox-main {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,2fr) minmax(0,1fr);
+  }
+  body.mode-spatial #optics .optics-layout--visual {
+    grid-template-rows: minmax(0,1fr) auto;
+  }
+  body.mode-spatial #optics .optics-layout--visual .optics-specs {
+    position: static;
+    padding: 4px 8px env(safe-area-inset-bottom);
+  }
+  body.mode-spatial #optics .optics-workbench {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 0;
+  }
+  body.mode-spatial #optics .optical-viewport {
+    flex: 1 1 auto;
+    height: auto;
+  }
+  body.mode-spatial #optics .optics-image-holder { inset: 4px; }
+  body.mode-spatial #optics .optics-corner-note { bottom: 4px; }
+  body.mode-spatial #optics .optical-controls-overlay {
+    position: static;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    max-height: 40%;
+    overflow: auto;
+    gap: 4px;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    pointer-events: auto;
+  }
+  body.mode-spatial #optics :is(.optics-tabs,.optics-filters) {
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto hidden;
+  }
+  body.mode-spatial #optics :is(.optics-tabs,.optics-filters) button { flex-shrink: 0; }
+  body.mode-spatial #optics .lightbox-bar > div:first-child { min-width: 0; }
+  body.mode-spatial #optics .lightbox-bar h2 {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  body.mode-spatial .map-mobile-fab {
+    display: inline-flex;
+    align-items: center;
+    position: absolute;
+    z-index: 120;
+    top: 10px;
+    left: 10px;
+    min-height: 40px;
+  }
+  body.mode-spatial .map-console .layer-panel {
+    display: none;
+    top: 54px;
+    left: 10px;
+    z-index: 130;
+    max-height: calc(100% - 156px - env(safe-area-inset-bottom));
+    background: #11151A;
+    border: 1px solid #2A3542;
+    overscroll-behavior: contain;
+  }
+  body.mode-spatial .map-console .layer-panel.is-mobile-open,
+  body.mode-spatial .map-mobile-layer-close { display: block; }
+  body.mode-spatial .map-mobile-layer-close {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #11151A;
+    padding: 4px 8px;
+  }
+  body.mode-spatial .map-mobile-layer-close .sys-button { min-height: 40px; }
+  body.mode-spatial .map-stage .map-timeline-deck,
+  body.mode-spatial:has(#inspector.open) .map-stage .map-timeline-deck {
+    inset: auto 0 0;
+    z-index: 140;
+    clip-path: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(11,15,20,.96);
+    border: 0;
+    border-top: 1px solid #2A3542;
+  }
+  body.mode-spatial .map-timeline-deck .tl-cell:first-child {
+    padding: 0 52px 4px 2px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(42,53,66,.7);
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  body.mode-spatial .map-timeline-deck .tl-cell:nth-child(2) {
+    padding: 2px 0 0;
+    border-right: 0;
+    min-width: 0;
+    width: 100%;
+    position: relative;
+    z-index: 5;
+  }
+  body.mode-spatial .map-timeline-deck .big-year-num { font-size: 16px; }
+  body.mode-spatial .map-timeline-deck .alondo-era {
+    font-size: 8.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0 auto 0 0;
+  }
+  body.mode-spatial .map-timeline-deck .tension-meta {
+    flex: 0 0 auto;
+    gap: 4px;
+    font-size: 9px;
+    margin: 0;
+  }
+  body.mode-spatial .map-timeline-deck .tension-track { display: none; }
+  body.mode-spatial .map-mobile-brief-btn {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 6px;
+  }
+  body.mode-spatial .map-timeline-deck .autoplay-btn {
+    position: absolute;
+    top: -39px;
+    right: 2px;
+    width: 42px;
+    min-height: 32px;
+    margin: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  body.mode-spatial .map-timeline-deck .autoplay-btn::after { content: '▶'; font-size: 13px; }
+  body.mode-spatial .map-timeline-deck .autoplay-btn[aria-pressed="true"]::after { content: 'Ⅱ'; }
+  body.mode-spatial .tl-detents {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 2px;
+    padding: 4px 28px 4px 4px;
+    overflow: auto hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 10;
+  }
+  body.mode-spatial .tl-detents::-webkit-scrollbar { display: none; }
+  body.mode-spatial .tl-detents::before { display: none; pointer-events: none; z-index: 0; }
+  body.mode-spatial .tl-detents .tl-year-btn {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    min-width: 48px;
+    min-height: 38px;
+    padding: 4px 6px;
+    justify-content: center;
+    pointer-events: auto;
+    background: rgba(17,21,26,.85);
+    border: 1px solid #27303A;
+  }
+  body.mode-spatial .tl-detents .tl-year-btn[aria-pressed="true"] {
+    border-color: #B83438;
+    background: rgba(154,42,45,.24);
+  }
+  body.mode-spatial .map-timeline-deck .timeline-briefing-box.is-mobile-open {
+    position: absolute;
+    inset: auto 8px 100%;
+    display: block;
+    max-height: 35vh;
+    max-height: 35dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #11151A;
+    border: 1px solid #2A3542;
+  }
+  body.mode-spatial .map-stage .map-zoom-box,
+  body.mode-spatial:has(#inspector.open) .map-stage .map-zoom-box {
+    inset: 10px 10px auto auto;
+    z-index: 120;
+    gap: 4px;
+  }
+  body.mode-spatial #mapReadout { font-size: 9px; padding: 2px 5px; }
+  body.mode-spatial .map-scenario-legend { display: none; }
+  /* Keep Concos accessible alongside the neighboring conditional academy pin. */
+  body.mode-spatial #app .map-stage:not(:has(.map-calibration:not([hidden])))
+    .map-pins:has([data-map-pin="HM-ACA-0007"]:not([hidden])) .map-pin--region {
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    translate: calc(var(--pin-scale,1) * 5px) calc(var(--pin-scale,1) * 30px);
+  }
+  body.mode-spatial #app .map-stage:not(:has(.map-calibration:not([hidden])))
+    .map-pins:has([data-map-pin="HM-ACA-0007"]:not([hidden])) .map-pin--region .map-pin-image {
+    width: 21px;
+    height: 21px;
+  }
+  body.mode-spatial .map-inspection { bottom: calc(108px + env(safe-area-inset-bottom)); }
+}
