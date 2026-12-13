@@ -70,7 +70,84 @@ const jointPactColdWarRecord = {
   details: '本条目仅呈现「联约—高校联盟冷战两极」条件分支下的战后扩张格局：扩张版联约统筹北境、西北四校、北方七校、北诺斯波特托管区与西线瓦伦、墨丘利，同南方高校联盟（及原铁律合并诺斯波特中南部后的宣称政权）隔界形成南北两极冷战态势。切回 1037/1038 既成历史图层或其他档案入口时，联合自卫公约仍维持五校武装中立原版档案。',
   topicIds: ['HM-RTE-0007']
 };
+const southNorthportSarRecord = {
+  archiveId: 'HM-ACA-0005-FED', baseId: 'HM-ACA-0005', entityType: 'academy',
+  name: '南诺斯波特特区',
+  image: 'assets/flags/flag-south-northport.png',
+  camp: '联邦学生会 · 核心直辖区',
+  former: '原铁律书院主要管辖区 · 战后联邦直辖重建区',
+  archiveStatus: '战后特殊治理与制度重建',
+  narrativeScope: '未来条件路线 / 阿伦多学院联邦',
+  playable: false,
+  canonStatus: '未来条件路线',
+  summary: '原铁律书院主要管辖区在战后相关条件成立时由联邦学生会直接治理，定名「南诺斯波特特区」。特区仅作地域称谓，与诺斯波特制造学院不存在行政隶属关系。',
+  details: '南诺斯波特特区的核心定位是战后特殊治理、社会恢复与制度重建，而非永久性的“战败地区”。联邦终止原铁律高压政治与教育管理结构，同时保留可服务新制度的基础设施、专业技术与部分经验，并由守望学院等直属机构协同承担公共安全与秩序恢复。',
+  issues: ['原铁律管辖区制度重建与社会秩序恢复', '联邦直辖治理框架（与诺斯波特制造学院无行政隶属）', '特区重建完成后的长期行政安排（待后续条件演进）'],
+  people: [], topicIds: ['HM-RTE-0006']
+};
+const coldwarTheaterDossiers = {
+  'cw-concord-macro': {
+    title: '原协和地区（解体状态）',
+    tag: '冷战断层带 / 事实解体',
+    summary: '原协和联合学院在战乱与秩序崩塌后陷入事实解体，未再形成统一政权。整片区域沦为北方联合自卫公约与南方高校联盟之间的冷战断层带，内部按生存逻辑分化为五个本土割据势力、一处跨组织人道飞地，以及两支由外部阵营直接钉入边界的资产回收与军事封锁机构。协和的未来会走向何方？只有天知道。',
+    image: 'assets/maps/alondo-holo-coldwar.png',
+  },
+  'cw-oxy-concord': {
+    title: '奥克西-协和联合阵线',
+    tag: '本土法统派｜奥克西半岛及西南部',
+    summary: '由奥克西半岛与南撤的协和联合事务局残余正统力量合流而成。虽然拒绝承认其他割据派系的合法性，但对于可合作的对象仍然表现出合作态度，始终将“收复协和全境、恢复旧日法统”作为核心政治纲领。',
+    image: 'assets/coldwar/flag-oxy-concord.png',
+  },
+  'cw-concord-north': {
+    title: '协和北方重建委员会',
+    tag: '本土战时集权 / 亲联约｜北部走廊',
+    summary: '由原协和北部行政与后勤骨干重组而成的本土过渡学生会。为熬过战后寒冬与物资枯竭，委员会选择倒向北方联约，以接受粮食、煤炭与军援为代价维持辖区运转。对外宣称自己才是协和理想的接班人；为维护秩序，已终止原协和事务局的行政程序，推行高强度战时配给制、铁腕治安与基础设施抢修。',
+    image: 'assets/coldwar/flag-concord-north.png',
+  },
+  'cw-west-commune': {
+    title: '西岸社团联席公社',
+    tag: '草根左派自治 / 去中心化｜中西部废墟',
+    summary: '由未能撤离的基层学生社团、工坊小组与地方互助组织自发拼合而成的集体自治组织。强烈排斥北方委员会的官僚集权，对南方联合事务局态度较为中立，依靠互助会议、战时公社配给与基层武装自卫勉强维系运转。虽然物资匮乏、装备杂乱，但基层凝聚力与街头动员效率极高。',
+    image: 'assets/coldwar/flag-west-commune.png',
+  },
+  'cw-concord-sci': {
+    title: '协和科学管理区',
+    tag: '技术官僚中立 / 等价交换｜中东部能源区',
+    summary: '由接管了战前电站、净水厂、精密工坊与资料库的本土技术骨干控制。彻底放弃意识形态站队与政治宏大叙事，认为唯有“科学管理办法”才能维持生存。内部治理高度理性且冷血，实行严格的工分与技术配额制，对外只认等价交换——谁给粮食与原料，就给谁供电和维保。',
+    image: 'assets/coldwar/flag-concord-sci.png',
+  },
+  'cw-aid-corps': {
+    title: '志愿援助救济团',
+    tag: '跨组织无武装人道飞地｜三方交界缓冲角',
+    summary: '由部分协和志愿者、外校民间战地医护与跨阵营人道人员共同维系的纯救援机构，严守不站队、无差别救治底线。辖区以野战医院、净水站、难民临时收容所与中立物资转运点为核心，依靠极高辨识度的青白中立标识在战火夹缝中运转。',
+    image: 'assets/coldwar/flag-aid-corps.png',
+  },
+  'cw-concord-res': {
+    title: '协和反抗联盟',
+    tag: '激进武装游击 / 反封锁｜南部海湾沿岸',
+    summary: '被夹在奥克西、观察哨所与海湾封锁线之间的绝境武装派系，由激进幸存社团、旧警备残部与对各方彻底失望的底层武装拼合而成。全靠“拒降、破围、反抗遗弃”的狠劲维系存在，常年处于高烈度警戒与零星交火状态，对高校联盟和联合自卫公约都非常敌视。',
+    image: 'assets/coldwar/flag-concord-res.png',
+  },
+  'cw-veris-recovery': {
+    title: '维里斯评估回收团',
+    tag: '外部企业特许清收｜观察哨所北端',
+    summary: '由维里斯资本、校产评估部门及其他公司联合派遣的战地清收特遣队，由技术审计员、估值专员与重装物流安保组成。对废墟里的民生疾苦毫无兴趣，只精准锁定原协和遗留的专利图纸、精密仪器、稀有耗材与人才资产，以极低代价完成估值、拆解与转运。',
+    image: 'assets/coldwar/flag-veris-recovery.png',
+  },
+  'cw-concord-outpost': {
+    title: '协和观察哨所',
+    tag: '高校联盟留守隔离带｜东南部边界',
+    summary: '高校联盟钉在原协和东南沿线的重兵隔离带，在一般情况下执行纯粹冷酷的封锁、监控与危机遏制任务。辖区内遍布混凝土掩体、光学观测站、封锁闸机与巡逻防线，实行严苛的禁区管制，日常将原协和动乱死死按在防线以西，防止难民潮、武装渗透与失控冲突外溢。',
+    image: 'assets/coldwar/flag-concord-outpost.png',
+  },
+};
+const entityVariant = (id, { era, scenario } = {}) => {
+  if (id === wursArtWw1Record.baseId && era === 'ww1') return wursArtWw1Record;
+  if (id === jointPactColdWarRecord.baseId && scenario === 'coldwar') return jointPactColdWarRecord;
+  if (id === southNorthportSarRecord.baseId && scenario === 'federation') return southNorthportSarRecord;
+};
 const recordById = id => {
+  if (id === southNorthportSarRecord.archiveId) return southNorthportSarRecord;
   if (id === wursArtWw1Record.archiveId) return wursArtWw1Record;
   if (id === jointPactColdWarRecord.archiveId) return jointPactColdWarRecord;
   return entityById(id) ?? equipmentIndex.get(id);
@@ -135,7 +212,8 @@ function bindAssets(root) {
 
 let stanceId = 4;
 function getStanceView(record, id = stanceId) {
-  const overlayId = record?.archiveId === jointPactColdWarRecord.archiveId ? 'HM-SCEN-COLDWAR' : record?.archiveId;
+  const overlayId = record?.archiveId === southNorthportSarRecord.archiveId ? 'HM-SCEN-FEDERATION'
+    : record?.archiveId === jointPactColdWarRecord.archiveId ? 'HM-SCEN-COLDWAR' : record?.archiveId;
   const overlay = overlays.items[overlayId];
   const commentary = overlay?.notes?.[id - 1];
   const note = overlay?.uvNote || '';
@@ -242,11 +320,14 @@ function closeModal(restore = true) {
   if (!item) return;
   if (item.node === optics) resetOpticsSession();
   if (item.node === inspector) {
+    spatial.clearMapUi?.();
     inspectorHistory.length = 0;
     inspectorCurrent = null;
   }
   syncModals();
-  if (restore && item.restore?.isConnected) item.restore.focus({ preventScroll: true });
+  if (!restore || !item.restore?.isConnected) return;
+  if (item.restore.closest?.('svg, [data-cw-region]') || item.restore.matches?.('[data-cw-dossier]')) return;
+  item.restore.focus({ preventScroll: true });
 }
 
 function showInspector() {
@@ -530,7 +611,7 @@ const mountView = html => {
 };
 const spatial = window.createTerminalViews({
   data:D, manifest:visualManifest, app, escapeHtml, assetFrame, assetUrl, orderedTimeline, stancePanel, stamp, uvNote,
-  bindAssets, stanceFor:getStanceView, syncUv:scheduleUv, openEntity, openOptics, focusRoute, academyEquipmentButton, mount:mountView,
+  bindAssets, stanceFor:getStanceView, syncUv:scheduleUv, openEntity, openColdwarDossier, closeInspector, openOptics, focusRoute, academyEquipmentButton, mount:mountView,
   timeline:()=>timeline(viewState.timelineFilter)
 });
 
@@ -865,26 +946,44 @@ function renderTopicBody(item) {
   }).join('');
 }
 
-function openEntity(id, opts = {}) {
-  const isBack = Boolean(opts?._fromBack);
-  const resolvedId = opts?._raw ? id : (mergedAcademyTopics[id] ?? id);
-  const isWursWw1 = resolvedId === 'HM-ACA-0001' && opts?.era === 'ww1';
-  const isPactColdWar = resolvedId === 'HM-ORG-0005' && opts?.scenario === 'coldwar';
-  const item = isWursWw1 ? wursArtWw1Record : isPactColdWar ? jointPactColdWarRecord : entityById(resolvedId);
-  if (!item) return;
+function inspectorBackButton(nextEntry, opts = {}) {
   const drawerAlreadyOpen = currentModal() === inspector;
-  const nextEntry = { id: resolvedId, era: opts?.era || '', scenario: opts?.scenario || '' };
   if (!drawerAlreadyOpen) {
     inspectorHistory.length = 0;
-  } else if (!isBack && inspectorCurrent && (inspectorCurrent.id !== nextEntry.id || inspectorCurrent.era !== nextEntry.era || inspectorCurrent.scenario !== nextEntry.scenario)) {
+  } else if (!opts?._fromBack && inspectorCurrent && (inspectorCurrent.id !== nextEntry.id || inspectorCurrent.era !== nextEntry.era || inspectorCurrent.scenario !== nextEntry.scenario || inspectorCurrent.dossier !== nextEntry.dossier)) {
     inspectorHistory.push(inspectorCurrent);
   }
   inspectorCurrent = nextEntry;
   const prevEntry = inspectorHistory.at(-1);
-  const prevTitle = prevEntry?.scenario === 'coldwar' && prevEntry.id === jointPactColdWarRecord.baseId
-    ? jointPactColdWarRecord.name
-    : prevEntry ? (recordById(prevEntry.id)?.name || prevEntry.id) : '';
-  const backButton = `<button type="button" class="sys-button inspector-back${prevEntry ? ' is-active' : ' is-disabled'}" data-inspector-back ${prevEntry ? `title="返回上一页：${escapeHtml(prevTitle)}"` : 'disabled aria-disabled="true"'}>← 返回上一页</button>`;
+  const prevTitle = prevEntry ? (prevEntry.dossier ? coldwarTheaterDossiers[prevEntry.id].title : (entityVariant(prevEntry.id, prevEntry) ?? recordById(prevEntry.id))?.name || prevEntry.id) : '';
+  return `<button type="button" class="sys-button inspector-back${prevEntry ? ' is-active' : ' is-disabled'}" data-inspector-back ${prevEntry ? `title="返回上一页：${escapeHtml(prevTitle)}"` : 'disabled aria-disabled="true"'}>← 返回上一页</button>`;
+}
+
+function openColdwarDossier(id, opts = {}) {
+  if (app.dataset.view !== 'war-map' || !Object.hasOwn(coldwarTheaterDossiers, id)) return;
+  const item = coldwarTheaterDossiers[id];
+  const title = escapeHtml(item.title);
+  const backButton = inspectorBackButton({ id, dossier: true }, opts);
+  const image = assetFrame(item.image, item.title, { slot: 'cw-dossier-image', eager: true });
+  const action = id === 'cw-concord-macro'
+    ? '<button type="button" class="sys-button btn-primary chamfer-sm" data-space="map-coldwar-zoom">放大查看八方割据态势 ↗</button>'
+    : '<button type="button" class="sys-button" data-cw-overview>返回原协和解体总览</button>';
+  inspector.classList.remove('is-binder');
+  setInspectorContent(`<header class="dossier-topbar"><div class="inspector-nav-left">${backButton}</div></header>
+    <div class="dossier-content"><div class="detail-header"><span class="stamp conditional cw-dossier-label">CONDITIONAL // 冷战两极战区轻档案</span>
+      <h1>${title}</h1><p>${escapeHtml(item.tag)}</p></div>
+      <button type="button" class="dossier-evidence cw-dossier-evidence" data-visual-src="${escapeHtml(item.image)}" data-visual-title="${title}" aria-label="打开${title}大图">${image}</button>
+      <p class="detail-lead">${escapeHtml(item.summary)}</p><footer class="space-actions">${action}</footer></div>`);
+  showInspector();
+}
+
+function openEntity(id, opts = {}) {
+  const resolvedId = opts?._raw ? id : (mergedAcademyTopics[id] ?? id);
+  const isWursWw1 = resolvedId === 'HM-ACA-0001' && opts?.era === 'ww1';
+  const isPactColdWar = resolvedId === 'HM-ORG-0005' && opts?.scenario === 'coldwar';
+  const item = entityVariant(resolvedId, opts ?? {}) ?? entityById(resolvedId);
+  if (!item) return;
+  const backButton = inspectorBackButton({ id: resolvedId, era: opts?.era || '', scenario: opts?.scenario || '' }, opts);
   const galleryKey = item.baseId || item.archiveId;
   const mergedTopicId = !isWursWw1 ? academyPoliticsTopic[item.archiveId] : null;
   const mergedTopic = mergedTopicId ? entityById(mergedTopicId) : null;
@@ -901,6 +1000,9 @@ function openEntity(id, opts = {}) {
   if (item.entityType === 'mechanism') body = `<p class="detail-lead">${escapeHtml(item.details)}</p><h2>能力边界</h2><ul>${item.limits.map(value => `<li>${escapeHtml(value)}</li>`).join('')}</ul><h2>影响因素</h2><p>${escapeHtml(item.factors)}</p><h2>特殊个体</h2><p>${escapeHtml(item.exception)}</p>`;
   if (item.entityType === 'route') body = `<div class="warning-file"><b>${escapeHtml(item.status)}</b><p>本条属于未来路线档案，不写入1038年既成历史。</p></div><h2>路线摘要</h2><p>${escapeHtml(item.summary)}</p>${visualGallery('辅助徽章', visualManifest?.auxiliaryEmblems[item.archiveId])}`;
   if (item.entityType === 'topic') body = `<div class="detail-meta"><div><small>叙事范围</small>${escapeHtml(item.narrativeScope)}</div><div><small>资料来源</small>${escapeHtml(item.sourceFile)}</div></div><div class="topic-prose">${renderTopicBody(item)}</div>`;
+  if (item === southNorthportSarRecord) {
+    body += '<div class="space-actions"><button type="button" class="sys-button" data-open="HM-ACA-0005">查看 1038 铁律书院原档 →</button></div>';
+  }
   const relatedTopicIds = (item.topicIds ?? []).filter(tid => tid !== mergedTopicId);
   if (relatedTopicIds.length) body += `<h2>更新专题</h2><div class="topic-related">${relatedTopicIds.map(tid=>{const topic=entityById(tid);return `<button type="button" class="text-link" data-related-topic="${tid}">${escapeHtml(topic.name)} →</button>`;}).join('')}</div>`;
   if (item.entityType === 'academy') {
@@ -934,8 +1036,10 @@ function openEntity(id, opts = {}) {
   showInspector();
 }
 
-const uv = { latched:false, pointer:false, space:false, x:null, y:null, frame:0 };
-let spaceHold;
+const uv = { latched:false, x:null, y:null, frame:0 };
+const RIGHT_DRAG_THRESHOLD = 8;
+let rightPress = null;
+let lastRightActionAt = 0;
 function isEditing(target) { return !!target?.closest?.('input, textarea, select, [contenteditable="true"]'); }
 function setUvButton() {
   document.querySelector('#uvBtn').setAttribute('aria-pressed', String(uv.latched));
@@ -943,7 +1047,7 @@ function setUvButton() {
   inspector.querySelector('[data-optics-uv]')?.setAttribute('aria-pressed', String(uv.latched));
 }
 function scheduleUv() {
-  const active = uv.latched || uv.pointer || uv.space;
+  const active = uv.latched;
   if (!active && document.body.classList.contains('uv-active')) {
     document.querySelectorAll('.uv-reveal').forEach(node => node.setAttribute('aria-hidden', 'true'));
     spatial.updateUv(0,0,false);
@@ -952,7 +1056,7 @@ function scheduleUv() {
   if (!active || uv.frame) return;
   uv.frame = requestAnimationFrame(() => {
     uv.frame = 0;
-    if (!(uv.latched || uv.pointer || uv.space)) return;
+    if (!uv.latched) return;
     const reveals = [...document.querySelectorAll('.uv-reveal')];
     const panel = currentModal() ?? app;
     const target = [...panel.querySelectorAll('.uv-reveal')].find(node => {
@@ -975,20 +1079,18 @@ function scheduleUv() {
   });
 }
 
-function toggleUv(event) {
-  uv.latched = !uv.latched;
-  if (uv.latched) {
-    uv.x = event?.detail ? event.clientX : null;
-    uv.y = event?.detail ? event.clientY : null;
+function setUvLatched(next, x = null, y = null) {
+  uv.latched = Boolean(next);
+  if (uv.latched && Number.isFinite(x) && Number.isFinite(y)) {
+    uv.x = x;
+    uv.y = y;
   }
   setUvButton();
   scheduleUv();
 }
-function stopTemporaryUv() {
-  clearTimeout(spaceHold?.timer);
-  spaceHold = undefined;
-  uv.pointer = uv.space = false;
-  scheduleUv();
+
+function toggleUv(event) {
+  setUvLatched(!uv.latched, event?.detail ? event.clientX : null, event?.detail ? event.clientY : null);
 }
 
 const typeNames = {academy:'学院', person:'人物', organization:'组织', event:'事件', mechanism:'机制', route:'未来路线', equipment:'装备', topic:'专题'};
@@ -1065,10 +1167,12 @@ header.addEventListener('click', event => {
 inspector.addEventListener('click', event => {
   if (event.target.closest('[data-inspector-back]')) {
     const prev = inspectorHistory.pop();
-    if (prev) openEntity(prev.id, { era: prev.era, scenario: prev.scenario, _fromBack: true });
+    if (prev?.dossier) openColdwarDossier(prev.id, { _fromBack: true });
+    else if (prev) openEntity(prev.id, { era: prev.era, scenario: prev.scenario, _fromBack: true });
     return;
   }
-  if (event.target.closest('[data-optics-uv]')) toggleUv(event);
+  if (event.target.closest('[data-cw-overview]')) openColdwarDossier('cw-concord-macro');
+  else if (event.target.closest('[data-optics-uv]')) toggleUv(event);
   else if(!spatial.click(event))archiveAction(event);
 });
 app.addEventListener('click', event => {
@@ -1140,68 +1244,68 @@ search.addEventListener('keydown', event => {
 
 document.addEventListener('pointermove', event => {
   spatial.trackDeskPointer(event.clientX,event.clientY);
+  if (rightPress && rightPress.id === event.pointerId && !rightPress.dragged &&
+      Math.hypot(event.clientX - rightPress.x, event.clientY - rightPress.y) > RIGHT_DRAG_THRESHOLD) {
+    rightPress.dragged = true;
+  }
   if (event.pointerType === 'touch' && !uv.latched) return;
   uv.x = event.clientX;
   uv.y = event.clientY;
   scheduleUv();
 }, {passive:true});
 document.addEventListener('pointerdown', event => {
-  if(event.pointerType==='touch' && uv.latched){
-    uv.x=event.clientX;uv.y=event.clientY;scheduleUv();
+  if (event.pointerType === 'touch' && uv.latched) {
+    uv.x = event.clientX;
+    uv.y = event.clientY;
+    scheduleUv();
   }
-  if (event.button !== 2 || isEditing(event.target)) return;
-  uv.pointer = true;
-  uv.x = event.clientX;
-  uv.y = event.clientY;
-  scheduleUv();
+  if (event.button !== 2 || event.pointerType === 'touch' || isEditing(event.target)) return;
+  rightPress = { id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false, toggled: false };
 });
-window.addEventListener('pointerup', event => { if (event.button === 2) { uv.pointer = false; scheduleUv(); } });
-window.addEventListener('pointercancel', stopTemporaryUv);
-window.addEventListener('blur', stopTemporaryUv);
+window.addEventListener('pointerup', event => {
+  if (event.button !== 2 || !rightPress || rightPress.id !== event.pointerId) return;
+  const press = rightPress;
+  rightPress = null;
+  const moved = press.dragged || Math.hypot(event.clientX - press.x, event.clientY - press.y) > RIGHT_DRAG_THRESHOLD;
+  // Suppress the context menu event that follows release on Windows, including after a drag.
+  lastRightActionAt = Date.now();
+  if (!moved && !press.toggled && !isEditing(event.target)) {
+    press.toggled = true;
+    setUvLatched(!uv.latched, event.clientX, event.clientY);
+  }
+});
+window.addEventListener('pointercancel', () => { rightPress = null; });
+window.addEventListener('blur', () => { rightPress = null; });
 window.addEventListener('scroll', scheduleUv, {capture:true, passive:true});
 window.addEventListener('resize', scheduleUv, {passive:true});
-document.addEventListener('contextmenu', event => { if (!isEditing(event.target)) event.preventDefault(); });
-
-// Reserve held Space for the lamp while a short tap still activates a focused control.
-document.addEventListener('keydown', event => {
-  if (event.code !== 'Space' || event.isComposing || isEditing(event.target) ||
-      event.ctrlKey || event.metaKey || event.altKey) return;
+document.addEventListener('contextmenu', event => {
+  if (isEditing(event.target)) return;
   event.preventDefault();
-  event.stopPropagation();
-  if (event.repeat || spaceHold || uv.space) return;
-  const control = event.target.closest?.('button, summary, [role="button"]');
-  if (!control) {
-    uv.space = true;
-    scheduleUv();
+  if (rightPress) {
+    // macOS can dispatch contextmenu before pointerup.
+    const moved = rightPress.dragged || Math.hypot(event.clientX - rightPress.x, event.clientY - rightPress.y) > RIGHT_DRAG_THRESHOLD;
+    if (!moved && !rightPress.toggled) {
+      rightPress.toggled = true;
+      lastRightActionAt = Date.now();
+      setUvLatched(!uv.latched, event.clientX, event.clientY);
+    }
     return;
   }
-  spaceHold = { control, timer: setTimeout(() => {
-    uv.space = true;
-    scheduleUv();
-  }, 220) };
-}, true);
-window.addEventListener('keyup', event => {
-  if (event.code !== 'Space' || (!spaceHold && !uv.space)) return;
-  event.preventDefault();
-  const activate = spaceHold?.control;
-  const tap = !uv.space && activate === document.activeElement;
-  clearTimeout(spaceHold?.timer);
-  spaceHold = undefined;
-  uv.space = false;
-  scheduleUv();
-  if (tap) activate.click();
+  if (event.button === 2 && Date.now() - lastRightActionAt > 120) {
+    lastRightActionAt = Date.now();
+    setUvLatched(!uv.latched, event.clientX, event.clientY);
+  }
 });
 
 document.addEventListener('keydown', event => {
   if (event.isComposing) return;
   const active = currentModal();
   if (event.key === 'Escape') {
-    stopTemporaryUv();
     if (active) closeModal();
     else if (!directory.hidden) {
       setMobileMenu(false);
       document.querySelector('#menuBtn').focus();
-    }
+    } else if (uv.latched) setUvLatched(false);
     return;
   }
   if (active && event.key === 'Tab') {
@@ -1222,6 +1326,11 @@ document.addEventListener('keydown', event => {
   if(!active && !isEditing(event.target) && spatial.key(event)){event.preventDefault();return;}
   if(!active && event.altKey && event.shiftKey && event.code==='KeyC' && spatial.key(event)){event.preventDefault();return;}
   if (isEditing(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!event.repeat && event.key.toLowerCase() === 'u') {
+    event.preventDefault();
+    toggleUv();
+    return;
+  }
   if (!event.repeat && /^[1-4]$/.test(event.key)) setStance(Number(event.key));
   if (event.key === '/' && !active) { event.preventDefault(); showSearch(); }
 });

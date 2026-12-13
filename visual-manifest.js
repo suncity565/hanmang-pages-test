@@ -15,61 +15,112 @@
           "id": "federation",
           "label": "阿伦多学院联邦",
           "period": "未来条件路线 · 三层级联邦",
-          "holoSrc": "assets/maps/alondo-holo-federation.png"
+          "holoSrc": "assets/maps/alondo-holo-federation.png",
+          "southNorthportFlag": "assets/flags/flag-south-northport.png"
         },
         {
           "id": "north-crisis",
           "label": "北境再扩张危机",
           "period": "极寒之盾行动",
-          "holoSrc": "assets/maps/alondo-holo-north-crisis.png"
+          "holoSrc": "assets/maps/alondo-holo-north-crisis.png",
+          "southNorthportFlag": "assets/flags/flag-south-northport.png"
         },
         {
           "id": "coldwar",
           "label": "联约—高校联盟冷战两极",
           "period": "两极冷战格局",
-          "holoSrc": "assets/maps/alondo-holo-coldwar.png"
+          "holoSrc": "assets/maps/alondo-holo-coldwar.png",
+          "lodOverlay": {
+            "threshold": 1.6
+          },
+          "factions": [
+            {
+              "id": "oxy-concord",
+              "name": "奥克西-协和联合阵线",
+              "src": "assets/coldwar/flag-oxy-concord.png"
+            },
+            {
+              "id": "concord-north",
+              "name": "协和北方重建委员会",
+              "src": "assets/coldwar/flag-concord-north.png"
+            },
+            {
+              "id": "west-commune",
+              "name": "西岸社团联席公社",
+              "src": "assets/coldwar/flag-west-commune.png"
+            },
+            {
+              "id": "concord-sci",
+              "name": "协和科学管理区",
+              "src": "assets/coldwar/flag-concord-sci.png"
+            },
+            {
+              "id": "aid-corps",
+              "name": "志愿援助救济团",
+              "src": "assets/coldwar/flag-aid-corps.png"
+            },
+            {
+              "id": "concord-res",
+              "name": "协和反抗联盟",
+              "src": "assets/coldwar/flag-concord-res.png"
+            },
+            {
+              "id": "veris-recovery",
+              "name": "维里斯评估回收团",
+              "src": "assets/coldwar/flag-veris-recovery.png"
+            },
+            {
+              "id": "concord-outpost",
+              "name": "协和观察哨所",
+              "src": "assets/coldwar/flag-concord-outpost.png"
+            }
+          ]
         }
       ],
+      "regionalEmblems": {
+        "oxy": "assets/flags/flag-oxy-academy.png",
+        "southNorthport": "assets/flags/flag-south-northport.png"
+      },
       "width": 2752,
       "height": 1536,
-      "aspectRatio": 1.7917,
+      "aspectRatio": 1.791,
       "background": "colored",
       "edgeLuminance": 183.23,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "各校大致地图（1037年）.jpg"
+      "sourceFile": "新1037年版图.jpeg"
     },
     {
       "id": "ww1-early",
       "label": "一战前夕及中期阵营格局",
       "period": "一战前夕及中期",
-      "src": "assets/maps/alondo-ww1-early.webp",
+      "src": "assets/maps/alondo-ww1-early.png",
       "holoSrc": "assets/maps/alondo-holo-ww1-early.png",
-      "thumbnail": "assets/maps/thumbnails/alondo-ww1-early.webp",
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+      "thumbnail": "assets/maps/thumbnails/alondo-ww1-early.png",
+      "width": 1920,
+      "height": 1070,
+      "aspectRatio": 1.7944,
       "background": "colored",
       "edgeLuminance": 175.31,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "一战前期阵营格局.png"
+      "sourceFile": "一战前中期阵营格局图.jpeg"
     },
     {
       "id": "ww1-late",
       "label": "一战中后期阵营格局",
       "period": "一战中后期",
-      "src": "assets/maps/alondo-ww1-late.webp",
+      "src": "assets/maps/alondo-ww1-late.png",
       "holoSrc": "assets/maps/alondo-holo-ww1-late.png",
-      "thumbnail": "assets/maps/thumbnails/alondo-ww1-late.webp",
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+      "thumbnail": "assets/maps/thumbnails/alondo-ww1-late.png",
+      "width": 1920,
+      "height": 1070,
+      "aspectRatio": 1.7944,
       "background": "colored",
       "edgeLuminance": 177.62,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "一战中后期阵营_新诺斯波特边界.png"
+      "sourceFile": "一战中后期阵营格局图.jpeg"
     },
     {
       "id": "terrain",
@@ -264,6 +315,34 @@
     ]
   },
   "auxiliaryEmblems": {
+    "HM-RTE-0006": [
+      {
+        "src": "assets/flags/flag-south-northport.png",
+        "title": "南诺斯波特特区标识（前铁律书院统治区）",
+        "width": 480,
+        "height": 270,
+        "aspectRatio": 1.7778,
+        "background": "colored",
+        "edgeLuminance": 141.47,
+        "visualType": "flag_16_9",
+        "defaultFilter": "none",
+        "sourceFile": "南诺斯波特特区（前铁律书院统治区）.png"
+      }
+    ],
+    "HM-EVT-0012": [
+      {
+        "src": "assets/flags/flag-oxy-academy.png",
+        "title": "奥克西中学标识",
+        "width": 480,
+        "height": 270,
+        "aspectRatio": 1.7778,
+        "background": "dark",
+        "edgeLuminance": 79.19,
+        "visualType": "flag_16_9",
+        "defaultFilter": "none",
+        "sourceFile": "奥克西中学.png"
+      }
+    ],
     "HM-ACA-0001": [
       {
         "src": "assets/student-common-line.png",
@@ -343,6 +422,106 @@
     ]
   },
   "assets": {
+    "assets/coldwar/flag-oxy-concord.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 44.69,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "奥克西-协和联合阵线.png"
+    },
+    "assets/coldwar/flag-concord-north.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 68.48,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "协和北方重建委员会.png"
+    },
+    "assets/coldwar/flag-west-commune.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 70.62,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "西岸社团联席公社.png"
+    },
+    "assets/coldwar/flag-concord-sci.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 60.72,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "协和科学管理区.png"
+    },
+    "assets/coldwar/flag-aid-corps.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "colored",
+      "edgeLuminance": 102.1,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "志愿援助救济团.png"
+    },
+    "assets/coldwar/flag-concord-res.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 24.93,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "协和反抗组织.png"
+    },
+    "assets/coldwar/flag-veris-recovery.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "light",
+      "edgeLuminance": 235.86,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "维里斯评估回收团.png"
+    },
+    "assets/coldwar/flag-concord-outpost.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 70.09,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "协和观察哨所.png"
+    },
+    "assets/flags/flag-south-northport.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "colored",
+      "edgeLuminance": 141.47,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "南诺斯波特特区（前铁律书院统治区）.png"
+    },
+    "assets/flags/flag-oxy-academy.png": {
+      "width": 480,
+      "height": 270,
+      "aspectRatio": 1.7778,
+      "background": "dark",
+      "edgeLuminance": 79.19,
+      "visualType": "flag_16_9",
+      "defaultFilter": "none",
+      "sourceFile": "奥克西中学.png"
+    },
     "assets/academy-alliance.png": {
       "width": 1456,
       "height": 720,
@@ -2311,7 +2490,7 @@
       "edgeLuminance": 183.23,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "新版1037年局势.jpeg"
+      "sourceFile": "新1037年版图.jpeg"
     },
     "assets/maps/alondo-holo-academies.png": {
       "width": 1920,
@@ -2368,7 +2547,7 @@
       "height": 1080,
       "aspectRatio": 1.7778,
       "background": "dark",
-      "edgeLuminance": 10.0,
+      "edgeLuminance": 11.74,
       "visualType": "map_holographic",
       "defaultFilter": "none",
       "sourceFile": "两级冷战格局.jpeg"
@@ -2383,25 +2562,25 @@
       "defaultFilter": "tactical_dark",
       "sourceFile": "新地形3.jpg"
     },
-    "assets/maps/alondo-ww1-early.webp": {
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+    "assets/maps/alondo-ww1-early.png": {
+      "width": 1920,
+      "height": 1070,
+      "aspectRatio": 1.7944,
       "background": "colored",
       "edgeLuminance": 175.31,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "一战前期阵营格局.png"
+      "sourceFile": "一战前中期阵营格局图.jpeg"
     },
-    "assets/maps/alondo-ww1-late.webp": {
-      "width": 2752,
-      "height": 1536,
-      "aspectRatio": 1.7917,
+    "assets/maps/alondo-ww1-late.png": {
+      "width": 1920,
+      "height": 1070,
+      "aspectRatio": 1.7944,
       "background": "colored",
       "edgeLuminance": 177.62,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "一战中后期阵营_新诺斯波特边界.png"
+      "sourceFile": "一战中后期阵营格局图.jpeg"
     },
     "assets/maps/thumbnails/alondo-academies.png": {
       "width": 480,
@@ -2411,7 +2590,7 @@
       "edgeLuminance": 183.34,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "新版1037年局势.jpeg"
+      "sourceFile": "新1037年版图.jpeg"
     },
     "assets/maps/thumbnails/alondo-terrain.webp": {
       "width": 720,
@@ -2423,25 +2602,25 @@
       "defaultFilter": "tactical_dark",
       "sourceFile": "新地形3.jpg"
     },
-    "assets/maps/thumbnails/alondo-ww1-early.webp": {
-      "width": 720,
-      "height": 402,
+    "assets/maps/thumbnails/alondo-ww1-early.png": {
+      "width": 480,
+      "height": 268,
       "aspectRatio": 1.791,
       "background": "colored",
       "edgeLuminance": 175.2,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "一战前期阵营格局.png"
+      "sourceFile": "一战前中期阵营格局图.jpeg"
     },
-    "assets/maps/thumbnails/alondo-ww1-late.webp": {
-      "width": 720,
-      "height": 402,
+    "assets/maps/thumbnails/alondo-ww1-late.png": {
+      "width": 480,
+      "height": 268,
       "aspectRatio": 1.791,
       "background": "colored",
       "edgeLuminance": 177.23,
       "visualType": "map_illustrated",
       "defaultFilter": "tactical_dark",
-      "sourceFile": "一战中后期阵营_新诺斯波特边界.png"
+      "sourceFile": "一战中后期阵营格局图.jpeg"
     },
     "assets/north-union-emblem.png": {
       "width": 1536,

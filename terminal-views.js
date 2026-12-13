@@ -146,6 +146,26 @@ window.createTerminalViews = function createTerminalViews(api) {
   const isColdWar = () => map.id === 'coldwar';
   const isScenario = () => isFederation() || isNorthCrisis() || isColdWar();
   const wursArtImage = 'assets/wurs-art-emblem.png';
+  const southNorthportImage = manifest.maps[0]?.scenarios?.[0]?.southNorthportFlag || 'assets/flags/flag-south-northport.png';
+  const coldwarScenario = scenarioMaps.find(s => s.id === 'coldwar');
+  const coldwarLod = coldwarScenario?.lodOverlay;
+  const coldwarFactions = {
+    'oxy-concord': { point: [27.80, 83.80], tag: '本土法统派｜奥克西半岛及西南部' },
+    'concord-north': { point: [31.84, 57.78], tag: '本土战时集权 / 亲联约｜北部走廊' },
+    'west-commune': { point: [30.04, 66.01], tag: '草根左派自治 / 去中心化｜中西部废墟' },
+    'concord-sci': { point: [34.67, 63.27], tag: '技术官僚中立 / 等价交换｜中东部能源区' },
+    'aid-corps': { point: [34.12, 68.17], tag: '跨组织无武装人道飞地｜三方交界缓冲角', narrow: true },
+    'concord-res': { point: [34.15, 74.31], tag: '激进武装游击 / 反封锁｜南部海湾沿岸' },
+    'veris-recovery': { point: [38.53, 69.08], tag: '外部企业特许清收｜观察哨所北端', narrow: true },
+    'concord-outpost': { point: [36.91, 76.08], tag: '高校联盟留守隔离带｜东南部边界', narrow: true }
+  };
+  const coldwarPins = Object.fromEntries((coldwarScenario?.factions ?? []).map(({ id, name, src }) =>
+    [`cw-${id}`, { ...coldwarFactions[id], name, src, dossier: `cw-${id}`, lod: true }]));
+  const coldwarOxy = coldwarPins['cw-oxy-concord'];
+  if (coldwarOxy) coldwarPins['cw-oxy-concord-macro'] = { ...coldwarOxy, lod: false };
+  coldwarPins['cw-concord-macro'] = {
+    point: [33.2, 65.5], name: '原协和地区（解体状态）', tag: '冷战断层带 / 事实解体', dossier: 'cw-concord-macro'
+  };
   const expandedPactImage = 'assets/joint-self-defense-pact-expanded.png';
   const richText = text => h(text || '')
     .replace(/~~([^~]+)~~/g, '<del class="rebel-strike">$1</del>')
@@ -229,6 +249,10 @@ window.createTerminalViews = function createTerminalViews(api) {
             label = '北境联合学院';
             sub = 'OPERATION FROST SHIELD // 极寒之盾';
             extraCls = ' holo-label--crisis';
+          } else if (cold && t.id === 'concord') {
+            label = '原协和地区';
+            sub = 'FORMER CONCORD // COLLAPSED';
+            extraCls = ' holo-label--cw-macro';
           } else if (cold && t.id === 'northport') {
             label = '北诺斯波特';
             sub = 'N. NORTHPORT // 联约托管';
@@ -246,7 +270,7 @@ window.createTerminalViews = function createTerminalViews(api) {
       </g>
     </svg>`;
   }
-  const mapPoint = id => map.coords[map.id]?.[id] ?? coordinates.historical[map.id]?.[id] ?? coordinates.academies[id] ?? coordinates.organizations[id] ?? coordinates.regions?.[id];
+  const mapPoint = id => coldwarPins[id]?.point ?? map.coords[map.id]?.[id] ?? coordinates.historical[map.id]?.[id] ?? coordinates.academies[id] ?? coordinates.organizations[id] ?? coordinates.regions?.[id];
   const point = id => { const [x,y]=mapPoint(id); return [x*mapWidth/100,y*mapHeight/100]; };
   const archivalRelations = year => data.relations.filter(item => item.dateStart !== null && item.dateStart <= year && (!item.dateEnd || item.dateEnd >= year));
   const connections = () => [
@@ -283,6 +307,135 @@ window.createTerminalViews = function createTerminalViews(api) {
       <g class="map-pulses"${map.pulses?'':' hidden'}>${pulses.map(id=>{const [x,y]=point(id);return `<circle class="pulse-circle" cx="${x}" cy="${y}" r="40"/>`;}).join('')}</g>
     </svg>`;
   }
+  // Traced from the red land boundary in alondo-holo-coldwar.png (1920 × 1080).
+  // Coordinates use the map viewBox. The inset preserves the original shoreline.
+  const concordOxyClip = `M 634.18,1335.27 637.26,1331.58 639.73,1326.93 647.42,1316.25 650.91,1312.60 653.06,1309.33
+    659.33,1304.64 664.02,1302.18 667.93,1298.95 673.56,1295.83 677.23,1292.36 690.76,1283.02
+    695.16,1279.04 705.56,1273.75 716.03,1267.22 721.16,1265.25 726.69,1260.55 732.32,1257.43
+    739.60,1251.56 741.93,1248.18 753.23,1239.61 756.98,1235.80 759.13,1232.53 764.85,1228.09
+    766.79,1224.70 766.81,1220.18 764.98,1214.51 757.35,1196.39 751.69,1185.03 747.78,1173.26
+    744.53,1166.54 739.08,1151.83 735.69,1145.79 735.96,1140.22 742.44,1126.52 742.68,1120.70
+    742.10,1115.11 737.39,1104.03 735.62,1096.54 737.20,1092.26 741.93,1086.05 748.09,1082.49
+    754.42,1077.10 758.93,1071.92 764.35,1068.94 771.03,1064.00 774.25,1060.77 775.39,1058.31
+    775.59,1046.64 774.22,1039.58 773.98,1009.68 768.66,992.18 768.24,988.33 765.79,980.80
+    765.37,976.93 761.36,965.48 761.36,954.52 762.69,948.73 762.93,942.02 768.06,927.22
+    767.77,925.86 764.15,920.28 757.54,913.63 754.35,911.23 749.65,905.16 747.16,898.32
+    746.74,894.46 744.29,886.95 743.86,881.60 742.71,879.14 736.63,873.06 732.46,870.24
+    724.82,862.60 720.99,856.81 719.00,851.72 715.25,846.85 713.05,841.02 712.77,838.15
+    714.77,834.13 721.43,829.65 724.55,825.86 730.03,822.54 733.15,818.74 736.30,817.29
+    739.74,818.38 742.30,820.10 755.30,825.90 773.90,830.56 786.69,830.83 792.52,832.16
+    811.05,832.26 815.47,833.40 830.73,835.22 833.23,836.98 836.21,842.34 841.19,848.96
+    846.72,854.19 851.28,856.15 862.98,856.33 878.63,852.94 888.86,848.54 892.96,845.26
+    910.53,835.71 914.95,832.48 918.05,828.70 924.09,825.55 944.68,825.04 947.41,824.50
+    962.92,818.31 973.03,812.73 977.53,811.70 991.54,805.60 1004.76,801.74 1018.20,796.83
+    1033.65,793.86 1047.55,793.86 1058.00,795.66 1059.72,797.51 1055.32,809.27 1053.89,817.61
+    1047.76,829.77 1043.90,836.01 1038.70,847.65 1028.90,859.21 1026.65,864.09 1017.48,874.78
+    1012.90,883.21 1004.76,893.80 1001.92,901.59 1001.74,910.34 1005.81,922.13 1008.03,932.97
+    1009.50,936.08 1013.94,944.74 1023.85,956.43 1028.35,963.31 1035.92,969.38 1041.34,972.36
+    1045.95,976.49 1058.34,983.65 1061.24,988.83 1064.16,992.09 1067.45,994.98 1072.69,997.89
+    1075.50,1001.09 1080.61,1004.17 1081.91,1006.28 1083.21,1010.29 1085.06,1022.70 1091.53,1040.61
+    1093.24,1047.26 1093.24,1051.94 1085.84,1074.10 1079.70,1088.01 1078.64,1092.65 1072.52,1107.94
+    1071.47,1114.00 1069.30,1118.91 1065.75,1130.86 1059.24,1141.24 1055.33,1149.16 1054.30,1153.60
+    1051.21,1157.31 1046.28,1166.93 1040.97,1180.51 1037.58,1197.40 1037.58,1211.85 1039.31,1216.90
+    1042.45,1219.62 1042.75,1220.55 1035.70,1225.58 1023.61,1225.70 1009.68,1222.75 1003.45,1220.29
+    996.68,1219.88 991.98,1218.69 982.05,1218.59 977.63,1217.44 972.32,1217.03 967.18,1215.38
+    960.53,1211.78 953.26,1210.33 945.59,1209.65 942.32,1207.59 941.68,1195.97 939.69,1191.44
+    936.61,1187.75 935.94,1183.15 934.39,1179.54 925.70,1173.08 922.83,1172.19 921.31,1172.90
+    918.34,1178.96 915.26,1181.69 914.31,1186.20 915.81,1190.29 918.35,1192.23 924.48,1199.72
+    925.54,1202.30 925.55,1206.87 920.78,1212.77 917.78,1218.15 904.02,1234.08 898.00,1239.20
+    894.81,1240.94 886.40,1241.22 884.45,1240.06 881.68,1236.02 875.55,1229.98 872.91,1228.86
+    869.84,1229.60 868.12,1231.83 866.28,1236.41 859.90,1237.83 856.90,1240.36 855.55,1244.31
+    855.31,1252.45 853.83,1255.43 838.51,1268.16 829.64,1271.90 824.80,1274.94 820.26,1282.87
+    817.77,1297.47 814.12,1303.40 812.72,1306.92 812.54,1309.92 813.72,1316.53 809.55,1330.51
+    805.90,1339.80 803.99,1348.27 804.49,1351.07 808.01,1358.75 808.89,1365.42 813.15,1370.29
+    816.62,1375.88 816.84,1392.47 820.84,1410.52 818.97,1414.22 808.51,1422.04 804.90,1425.45
+    799.84,1427.90 799.01,1429.22 799.01,1430.87 799.86,1432.22 802.50,1433.56 807.05,1433.58
+    817.19,1430.23 821.90,1426.87 827.13,1427.09 827.87,1427.84 830.94,1438.38 830.94,1444.45
+    829.43,1447.83 826.18,1451.71 821.86,1458.84 816.53,1469.16 813.43,1472.44 809.77,1474.92
+    805.12,1484.39 797.04,1488.88 783.42,1502.24 772.05,1505.74 765.61,1505.88 752.11,1502.64
+    745.33,1499.42 740.65,1498.37 737.72,1496.79 737.00,1493.48 738.56,1485.33 740.23,1480.21
+    743.51,1473.39 744.06,1470.64 743.35,1466.13 741.18,1463.99 739.61,1463.53 736.43,1464.42
+    731.50,1473.33 730.09,1479.28 730.38,1481.87 729.21,1486.97 728.03,1488.97 726.10,1490.11
+    708.58,1490.10 697.65,1486.99 692.42,1484.82 681.86,1484.14 673.13,1479.64 670.02,1473.81
+    668.49,1468.05 664.24,1460.75 660.01,1448.30 659.72,1434.13 661.18,1431.17 664.17,1429.72
+    668.84,1429.72 675.10,1431.98 681.37,1429.72 686.93,1429.16 688.38,1428.30 689.25,1426.79
+    689.05,1423.71 687.86,1421.32 686.06,1419.54 677.90,1415.49 675.09,1415.16 666.91,1418.72
+    662.40,1419.12 654.65,1417.30 651.45,1415.57 649.95,1413.89 649.28,1406.46 645.39,1397.52
+    645.26,1393.97 646.23,1389.51 644.96,1383.62 639.53,1373.10 637.47,1364.00 633.92,1354.85 Z`;
+  // Each border is also the edge of both adjacent fills. Coastal segments
+  // extend beyond the land mask so the clip alone defines the shoreline.
+  const borders = {
+    northWest: [[690,935],[765.9,921.6],[811.4,913.6],[835.7,924.6],[854.9,928.6],[876.2,928.6]],
+    northEast: [[876.2,928.6],[882.3,928.6],[914.6,920.6],[931.8,905.5],[949,897.5],[999.6,899.5],[1140,899.5]],
+    westScience: [[876.2,928.6],[877.2,973.8],[873.2,993.9],[898.4,1031]],
+    westResistance: [[908.6,1064.2],[883.3,1087.2],[846.8,1110.3]],
+    westOxy: [[690,1010],[768,1067.2],[813.5,1100.3],[846.8,1110.3]],
+    oxyResistance: [[846.8,1110.3],[852.9,1129.4],[852.9,1164.5],[860,1172.6],[884.3,1187.6],[907.6,1222.8],[907.6,1540]],
+    scienceResistance: [[979.4,1065.2],[998.6,1061.1],[1031,1049.1]],
+    scienceVeris: [[1031,1049.1],[1046.2,1040.1],[1083.6,1031],[1140,1018]],
+    resistanceVeris: [[1031,1049.1],[1026.9,1078.2]],
+    resistanceOutpost: [[1026.9,1078.2],[1021.9,1113.3],[998.6,1145.5],[988.5,1166.6],[995.6,1196.7],[993.6,1216.8],[993.6,1300]],
+    verisOutpost: [[1026.9,1078.2],[1046.2,1085.2],[1074.5,1095.3],[1140,1116]],
+    aidScience: [[898.4,1031],[913.6,1017],[944,1019],[962.2,1029],[967.2,1046.1],[979.4,1065.2]],
+    aidResistance: [[979.4,1065.2],[979.4,1071.2],[972.3,1089.3],[965.2,1092.3],[957.1,1095.3],[934.9,1093.3],[922.7,1069.2],[908.6,1064.2]],
+    aidWest: [[908.6,1064.2],[906.5,1047.1],[898.4,1031]]
+  };
+
+  function regionPath(...segments) {
+    const points = segments.flatMap(segment => {
+      if (typeof segment !== 'string') return [segment];
+      if (segment.startsWith('-')) return borders[segment.slice(1)].slice().reverse();
+      return borders[segment];
+    });
+    return 'M ' + points.join(' ') + ' Z';
+  }
+
+  const coldwarRegions = [
+    { id: 'concord-north', fill: '#2A3B52', path: regionPath('northWest','northEast',[1140,740],[690,740]) },
+    { id: 'west-commune', fill: '#78432C', path: regionPath('northWest','westScience','-aidWest','westResistance','-westOxy') },
+    { id: 'concord-sci', fill: '#264D48', path: regionPath('northEast','-scienceVeris','-scienceResistance','-aidScience','-westScience') },
+    { id: 'concord-res', fill: '#4A2732', path: regionPath('scienceResistance','resistanceVeris','resistanceOutpost',[993.6,1540],'-oxyResistance','-westResistance','-aidResistance') },
+    { id: 'veris-recovery', fill: '#5C496B', path: regionPath('scienceVeris','-verisOutpost','-resistanceVeris') },
+    { id: 'concord-outpost', fill: '#35404E', path: regionPath('verisOutpost',[1140,1300],'-resistanceOutpost') },
+    { id: 'oxy-concord', fill: '#7A1B27', path: regionPath('westOxy','oxyResistance',[580,1540],[580,1010]) },
+    { id: 'aid-corps', fill: '#6F8A80', path: regionPath('aidScience','aidResistance','aidWest') }
+  ];
+
+  function renderColdwarSubregionsSvg() {
+    const lines = Object.entries(borders).map(([name, points]) => {
+      const accent = name.startsWith('aid') ? ' cw-internal-border--aid' : '';
+      return `<path class="cw-internal-border${accent}" d="M ${points.join(' ')}"/>`;
+    }).join('');
+    const regions = coldwarRegions.map(({ id, path, fill }) => {
+      const { name, tag } = coldwarPins['cw-' + id];
+      const hatch = id === 'concord-outpost'
+        ? `<path class="cw-outpost-hatch" d="${path}" fill="url(#cwOutpostHatch)" pointer-events="none"/>` : '';
+      return `<path class="cw-subregion cw-subregion--${id}" data-cw-region="cw-${id}" d="${path}" fill="${fill}" stroke="none" aria-label="${h(name)} · ${h(tag)}"/>${hatch}`;
+    }).join('');
+    return `<svg class="map-coldwar-subregions" viewBox="0 0 2752 1536" preserveAspectRatio="none"${isColdWar() && map.holo ? '' : ' hidden'}>
+      <defs>
+        <clipPath id="cwConcordClip"><path d="${concordOxyClip}"/></clipPath>
+        <pattern id="cwOutpostHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="14" stroke="rgba(182, 214, 240, 0.28)" stroke-width="2"/>
+        </pattern>
+      </defs>
+      <g clip-path="url(#cwConcordClip)">
+        ${regions}
+        <g class="concord-internal-borders" pointer-events="none">${lines}</g>
+      </g>
+      <path class="cw-outer-rim" d="${concordOxyClip}" fill="none" pointer-events="none"/>
+    </svg>`;
+  }
+
+  function coldwarMarkers() {
+    return Object.entries(coldwarPins).map(([id, pin]) => {
+      const [x, y] = pin.point;
+      const tier = pin.lod ? 'lod' : 'macro';
+      return `<button type="button" class="map-pin map-pin--cw-${tier}${pin.src ? ' map-pin--cw-flag' : ' map-pin--cw-alert'}${pin.narrow ? ' map-pin--cw-narrow' : ''}" data-cw-dossier="${pin.dossier}" data-map-pin="${id}" style="left:${x}%;top:${y}%" aria-label="${h(pin.name)} · ${h(pin.tag)}">
+        ${pin.src ? assetFrame(pin.src, '', { slot: 'map-pin-image', eager: true }) : '<span class="cw-alert-symbol" aria-hidden="true">!</span>'}
+        <span class="map-tag">${h(pin.name)}<small>${h(pin.tag)}</small></span></button>`;
+    }).join('');
+  }
   function mapMarkers() {
     const future = id => ['HM-ACA-0007','HM-ACA-0008','HM-ORG-0007'].includes(id);
     const status = {'HM-ORG-0001':'1000.8–1019.11 · 康科斯总部','HM-ORG-0004':'战后解散','HM-ORG-0005':'北方五校 · 中立','HM-ORG-0006':'1034.2 成立','HM-ORG-0008':'理事会体系','HM-TOP-0044':'1033 自由地区 · 跨阵营枢纽'};
@@ -295,24 +448,25 @@ window.createTerminalViews = function createTerminalViews(api) {
       const id=item.archiveId, isFuture=future(id);
       const isConcos = id==='HM-TOP-0044';
       const isWursArt = id==='HM-ACA-0001' && ww1;
+      const isSouthNorthport = fedLike && id === 'HM-ACA-0005';
       const isExpandedPact = id==='HM-ORG-0005' && cold;
       let pinName = isWursArt ? '乌尔斯艺术学院' : item.name;
       let pinImage = isWursArt ? wursArtImage : isExpandedPact ? expandedPactImage : item.image;
       let pinSub = isFuture ? 'CONDITIONAL // 未来路线' : isWursArt ? '学院同盟核心 · 一战时期' : (status[id] || item.camp || item.name);
       let [x,y] = mapPoint(id);
-      if (fedLike && id==='HM-ACA-0005') { pinName = '南诺斯波特特区'; pinSub = '联邦核心直辖区 · 原铁律辖区'; }
+      if (isSouthNorthport) { pinName = '南诺斯波特特区'; pinSub = '联邦核心直辖区 · 原铁律辖区'; pinImage = southNorthportImage; }
       if (fedLike && id==='HM-ORG-0007') { pinName = '联邦学生会 · 阿伦多中央区'; pinSub = '核心直辖区中枢'; x = 50.5; y = 49.5; }
       if (cold && id==='HM-ORG-0005') { pinName = '联合自卫公约（扩张版）'; pinSub = '北方阵营 · 四芒星联约'; x = 37.2; y = 26.8; }
       if (cold && id==='HM-ORG-0003') { pinName = '高校联盟（南方阵营）'; pinSub = '两极冷战南方主导集团'; x = 58.6; y = 67.8; }
       if (cold && id==='HM-ACA-0011') { pinName = '北诺斯波特'; pinSub = '联约托管区'; x = 68.8; y = 25.0; }
       if (cold && id==='HM-ACA-0005') { pinName = '诺斯波特（原铁律宣称政权）'; pinSub = '南半部合并政权'; x = 62.5; y = 42.5; }
       let visible = map.calibrating || ((id.startsWith('HM-ORG') ? map.organizations : map.markers) && (!isFuture || map.showFuture));
-      if (isConcos && fedLike) visible = false;
+      if ((isConcos && fedLike) || (cold && id === 'HM-ACA-0002')) visible = false;
       if (cold && (id==='HM-ORG-0005' || id==='HM-ORG-0003')) visible = map.markers || map.organizations;
       if (fedLike && id==='HM-ORG-0007') visible = map.markers || map.showFuture;
-      return `<button type="button" class="map-pin ${isFuture?'map-pin--conditional':''}${isExpandedPact?' map-pin--pact-expanded':''}${isConcos?' map-pin--region':''}" data-map-pin="${id}" style="left:${x}%;top:${y}%" ${visible?'':'hidden'} aria-label="${h(pinName)}${isFuture?' · 联邦未来条件档案，示意位置':''}" title="${h(pinName)}${isFuture?' · 条件路线示意点':''}">
+      return `<button type="button" class="map-pin ${isFuture?'map-pin--conditional':''}${isExpandedPact?' map-pin--pact-expanded':''}${isConcos?' map-pin--region':''}${isSouthNorthport?' map-pin--flag-rect':''}" data-map-pin="${id}" style="left:${x}%;top:${y}%" ${visible?'':'hidden'} aria-label="${h(pinName)}${isFuture?' · 联邦未来条件档案，示意位置':''}" title="${h(pinName)}${isFuture?' · 条件路线示意点':''}">
         ${assetFrame(pinImage,'',{slot:'map-pin-image',eager:true})}<span class="map-tag">${h(pinName)}<small>${h(pinSub)}</small></span>${isFuture && !fedLike?'<b class="conditional-pin">CONDITIONAL // 未来路线</b>':''}</button>`;
-    }).join('');
+    }).join('') + (cold && map.markers ? coldwarMarkers() : '');
   }
   function scenarioLegendMarkup() {
     if (isFederation()) {
@@ -361,7 +515,7 @@ window.createTerminalViews = function createTerminalViews(api) {
             <div class="map-world">
               <div class="map-art${map.holo && hasHolo()?' map-art--holo':''}">${manifest.maps.map(item=>{
                 return `<img ${item.id===map.id?`src="${h(assetUrl(item.src))}"`:`data-map-file="${h(item.src)}"`} class="asset-image${item.id===map.id?' map-art--current':''}" data-base="${item.id}" aria-hidden="${item.id!==map.id}" alt="${h(item.label)}" width="2752" height="1536" decoding="async" draggable="false">`;
-              }).join('')}<img src="${h(assetUrl(activeHoloSrc() || manifest.maps[0].holoSrc || manifest.maps[0].src))}" class="asset-image map-holo-img" alt="阿伦多大陆电子全息战术图" width="2752" height="1536" decoding="async" draggable="false">${renderHoloOverlaySvg()}</div>
+              }).join('')}<img src="${h(assetUrl(activeHoloSrc() || manifest.maps[0].holoSrc || manifest.maps[0].src))}" class="asset-image map-holo-img" alt="阿伦多大陆电子全息战术图" width="2752" height="1536" decoding="async" draggable="false">${renderColdwarSubregionsSvg()}${renderHoloOverlaySvg()}</div>
               <div class="map-overlay">${mapVectors()}<div class="map-pins">${mapMarkers()}</div></div>
               <div class="fed-macro-title" aria-hidden="true"><div class="fed-macro-cn">阿伦多学院联邦</div><div class="fed-macro-en">ALONDO ACADEMY FEDERATION</div></div>
             </div>
@@ -454,6 +608,18 @@ window.createTerminalViews = function createTerminalViews(api) {
     world.style.top = `calc(50% - ${stageH / 2}px)`;
     world.style.setProperty('--pin-scale',(narrow ? .86 : 1)/scale);
     world.classList.toggle('is-enlarged',map.zoom>1.45);
+    const coldwarActive = isColdWar() && map.holo;
+    const detailThreshold = coldwarLod?.threshold ?? 1.6;
+    const wasDetailed = world.classList.contains('is-coldwar-lod');
+    const isCwLod = coldwarActive && map.zoom >= detailThreshold - (wasDetailed ? 0.1 : 0);
+    if (!isCwLod) clearMapUi(world);
+    world.classList.toggle('is-coldwar-lod', isCwLod);
+    world.classList.toggle('is-coldwar-active', coldwarActive);
+    camera.querySelectorAll('[data-cw-dossier]').forEach(pin => {
+      const inactive = !coldwarActive || pin.classList.contains('map-pin--cw-lod') !== isCwLod;
+      pin.inert = inactive;
+      if (inactive && document.activeElement === pin) camera.focus({preventScroll:true});
+    });
     const deskEl = app.querySelector('.map-desk');
     const isFed = isFederation() && map.holo;
     if (deskEl) {
@@ -554,6 +720,8 @@ window.createTerminalViews = function createTerminalViews(api) {
     const holoReady = map.holo && hasHolo();
     const holoImg = camera.querySelector('.map-holo-img');
     if (holoImg && activeHoloSrc()) holoImg.src = assetUrl(activeHoloSrc());
+    const cwSvg = camera.querySelector('.map-coldwar-subregions');
+    if (cwSvg) cwSvg.toggleAttribute('hidden', !(isColdWar() && holoReady));
     const holoSvg = camera.querySelector('.map-holo-annotations');
     if (holoSvg) holoSvg.outerHTML = renderHoloOverlaySvg();
     camera.querySelector('.map-art').classList.toggle('map-art--holo', holoReady);
@@ -604,16 +772,21 @@ window.createTerminalViews = function createTerminalViews(api) {
     map.zoom=next;
     applyMapCamera();
   }
+  function clearMapUi(world = mapDom()?.querySelector('.map-world')) {
+    if (!world) return;
+    world.querySelectorAll('.is-cw-hover').forEach(el => el.classList.remove('is-cw-hover'));
+    world.querySelectorAll('[data-cw-dossier].is-localized').forEach(pin => pin.classList.remove('is-localized'));
+  }
   function focusMap(id) {
     const camera=mapDom(), source=mapPoint(id);
     if(!camera||!source)return;
     const {stageW,stageH,fit}=mapMetrics(camera);
-    map.zoom=Math.max(1.18,map.zoom);
+    map.zoom = Math.max(coldwarPins[id]?.lod ? (coldwarLod?.threshold ?? 1.6) : 1.18, map.zoom);
     // Mobile focus centers the pin in the safe area established by the camera's baseY.
     const scale=fit*map.zoom;
     map.x=(50-source[0])*stageW*scale/100;
     map.y=(50-source[1])*stageH*scale/100;
-    camera.querySelectorAll('[data-map-pin]').forEach(pin=>pin.classList.toggle('is-localized',pin.dataset.mapPin===id));
+    camera.querySelectorAll('[data-map-pin]').forEach(pin=>pin.classList.toggle('is-localized',!coldwarPins[id] && pin.dataset.mapPin===id));
     applyMapCamera(true);
   }
   function refreshCalibration() {
@@ -673,21 +846,40 @@ window.createTerminalViews = function createTerminalViews(api) {
       panel.hidden=!labels.length;
       panel.textContent=labels.join('\n');
     };
+    const cwWorld = camera.querySelector('.map-world');
+    function setCwHover(id) {
+      clearMapUi(cwWorld);
+      if (!id) return;
+      cwWorld.querySelectorAll(`[data-cw-region="${id}"], .map-pin--cw-lod[data-cw-dossier="${id}"]`)
+        .forEach(el => el.classList.add('is-cw-hover'));
+    }
+    function highlightMapTarget(target) {
+      markLinks(target?.closest?.('[data-map-pin]')?.dataset.mapPin);
+      if (!cwWorld.classList.contains('is-coldwar-lod')) return;
+      setCwHover(target?.closest?.('[data-cw-region]')?.dataset.cwRegion ||
+        target?.closest?.('[data-cw-dossier]')?.dataset.cwDossier);
+    }
     for(const [enter,leave] of [['pointerover','pointerout'],['focusin','focusout']]){
-      camera.addEventListener(enter,e=>markLinks(e.target.closest('[data-map-pin]')?.dataset.mapPin));
-      camera.addEventListener(leave,e=>markLinks(e.relatedTarget?.closest?.('[data-map-pin]')?.dataset.mapPin));
+      camera.addEventListener(enter,e=>highlightMapTarget(e.target));
+      camera.addEventListener(leave,e=>highlightMapTarget(e.relatedTarget));
     }
     const pointers=new Map();
     let drag, suppressClick=false;
+    camera.addEventListener('selectstart', event => event.preventDefault());
+    camera.addEventListener('dragstart', event => event.preventDefault());
     camera.addEventListener('wheel',event=>{
       event.preventDefault();
       zoomMap(Math.exp(-event.deltaY*(event.deltaMode?15:1)/650),event.clientX,event.clientY);
     },{passive:false});
     camera.addEventListener('pointerdown',event=>{
       if(event.button!==0)return;
+      if (event.pointerType === 'mouse' && !event.target.closest('button')) {
+        event.preventDefault();
+        camera.focus({preventScroll:true});
+      }
       suppressClick=false;
       pointers.set(event.pointerId,[event.clientX,event.clientY]);
-      if(!drag)drag={x:event.clientX,y:event.clientY,move:false,pin:map.calibrating && event.target.closest('[data-map-pin]')};
+      if(!drag)drag={x:event.clientX,y:event.clientY,move:false,pin:map.calibrating && event.target.closest('[data-map-pin]:not([data-cw-dossier])')};
       if(drag.pin){map.selected=drag.pin.dataset.mapPin;app.querySelector('#mapCalSchool').value=map.selected;}
     });
     camera.addEventListener('pointermove',event=>{
@@ -720,11 +912,17 @@ window.createTerminalViews = function createTerminalViews(api) {
     };
     camera.addEventListener('pointerup',end);
     camera.addEventListener('pointercancel',end);
-    camera.addEventListener('pointerleave',event=>{if(!camera.hasPointerCapture(event.pointerId))end(event);});
+    camera.addEventListener('mouseleave', () => setCwHover(''));
+    camera.addEventListener('pointerleave', event => {
+      if (camera.hasPointerCapture(event.pointerId)) return;
+      setCwHover('');
+      end(event);
+    });
     camera.addEventListener('click',event=>{
       if(suppressClick){suppressClick=false;return;}
       const pin=event.target.closest('[data-map-pin]');
       if(map.calibrating && event.detail!==0){
+        if (pin?.dataset.cwDossier) return;
         const rect=camera.querySelector('.map-world')?.getBoundingClientRect?.();
         if (!rect?.width || !rect.height) return;
         const x=(event.clientX-rect.left)/rect.width*100,y=(event.clientY-rect.top)/rect.height*100;
@@ -734,16 +932,32 @@ window.createTerminalViews = function createTerminalViews(api) {
         updateMap();
         return;
       }
+      const cwRegion = event.target.closest('[data-cw-region]');
+      if (!pin && !map.calibrating && cwRegion && cwWorld.classList.contains('is-coldwar-lod')) {
+        const dossierId = cwRegion.dataset.cwRegion;
+        map.highlighted = dossierId;
+        focusMap(dossierId);
+        setCwHover('');
+        api.openColdwarDossier?.(dossierId);
+        return;
+      }
       const targetId = pin?.dataset.mapPin ?? event.target.closest('[data-holo-entity]')?.dataset.holoEntity;
       if (!targetId) return;
       pin?.focus({preventScroll:true});
       map.highlighted = targetId;
       focusMap(targetId);
+      if (pin?.dataset.cwDossier) {
+        setCwHover('');
+        api.openColdwarDossier?.(pin.dataset.cwDossier);
+        return;
+      }
       const openOpts = targetId === 'HM-ACA-0001' && isWw1Era()
         ? { era: 'ww1' }
         : targetId === 'HM-ORG-0005' && isColdWar()
           ? { scenario: 'coldwar' }
-          : undefined;
+          : targetId === 'HM-ACA-0005' && (isFederation() || isNorthCrisis())
+            ? { scenario: 'federation' }
+            : undefined;
       api.openEntity(targetId, openOpts);
     });
     app.querySelector('#mapCalSchool').onchange=event=>{map.selected=event.target.value;refreshCalibration();};
@@ -896,7 +1110,7 @@ window.createTerminalViews = function createTerminalViews(api) {
         <div class="desk-zones" aria-hidden="true">${cases[evidence.preset].zones.map(zone=>`<span>${h(zone)}</span>`).join('')}</div>
         <div class="desk-etched-mark" aria-hidden="true"><b class="big-cn">寒芒终尽</b><span class="sub-en">THE LAST COLD GLEAM // DESK 03</span></div><svg class="evidence-wires yarn-svg-layer" aria-hidden="true"></svg>${evidenceIds().map(evidenceCard).join('')}</div></div>
         <div class="cold-lamp-overlay" aria-hidden="true"></div>
-        <div class="desk-bottom-hud"><span>DRAG CARDS TO INSPECT // DOUBLE-CLICK TO OPEN BINDER // HOLD RIGHT-CLICK OR UV-365 TO REVEAL</span><output></output></div></section>`;
+        <div class="desk-bottom-hud"><span>DRAG CARDS TO INSPECT // DOUBLE-CLICK TO OPEN BINDER // 右键点按切换 UV-365</span><output></output></div></section>`;
   }
   function evidencePosition(card) {
     return positions()[card.dataset.evidenceCard] ??= {x:Number(card.dataset.deskX),y:Number(card.dataset.deskY),z:0};
@@ -1142,15 +1356,24 @@ window.createTerminalViews = function createTerminalViews(api) {
         active.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
       }
     }
-    const row=app.querySelector('.blade-slices');
-    if(!row||!window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)return;
+    const row = app.querySelector('.blade-slices');
+    if (!row || !window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches) return;
     let timer;
-    row.addEventListener('pointerover',event=>{
-      const handle=event.target.closest('[data-space=blade-school]');
-      if(!handle||handle.getAttribute('aria-expanded')==='true'||handle.contains(event.relatedTarget))return;
+    row.addEventListener('pointerover', event => {
+      if (event.pointerType === 'touch') return;
+      const handle = event.target.closest('[data-space="blade-school"], [data-space="blade-gallery"]');
+      if (!handle) {
+        clearTimeout(timer);
+        return;
+      }
+      if (handle.getAttribute('aria-expanded') === 'true' || handle.contains(event.relatedTarget)) return;
+      const mode = handle.dataset.space;
       clearTimeout(timer);
-      timer=setTimeout(()=>{if(handle.isConnected&&handle.matches(':hover'))selectBlade('blade-school',handle.dataset.value,false);},160);
+      timer = setTimeout(() => {
+        if (handle.isConnected && handle.matches(':hover')) selectBlade(mode, handle.dataset.value, false);
+      }, 160);
     });
+    row.addEventListener('pointerleave', () => clearTimeout(timer));
   }
 
   const renders={'history-ice':history,'war-map':warMap,'evidence-desk':evidenceDesk,'blade-array':bladeArray};
@@ -1248,6 +1471,25 @@ window.createTerminalViews = function createTerminalViews(api) {
       case 'map-year':stopPlayback();setMapYear(Number(value));break;
       case 'map-play':togglePlayback(button);break;
       case 'map-zoom':zoomMap(value==='in'?1.22:1/1.22);break;
+      case 'map-coldwar-zoom': {
+        const camera = mapDom();
+        if (!camera) break;
+        api.closeInspector?.(false);
+        if (!isColdWar() || !map.holo) {
+          map.id = 'coldwar';
+          map.holo = true;
+          updateMap();
+        }
+        map.highlighted = '';
+        camera.querySelector('.map-pin.is-localized')?.classList.remove('is-localized');
+        camera.focus({preventScroll:true});
+        map.zoom = 1.8;
+        const { stageW, stageH, fit } = mapMetrics(camera);
+        map.x = (50 - 33.2) * stageW * fit * map.zoom / 100;
+        map.y = (50 - 68.5) * stageH * fit * map.zoom / 100;
+        applyMapCamera(true);
+        break;
+      }
       case 'map-reset':Object.assign(map,{zoom:1,x:0,y:0});applyMapCamera(true);break;
       case 'map-calibrate':map.calibrating=!map.calibrating;updateMap();break;
       case 'map-copy':copyMap();break;
@@ -1338,5 +1580,5 @@ window.createTerminalViews = function createTerminalViews(api) {
     if(view==='evidence-desk'){evidence.extra=[];evidence.selected='';}
     if (view === 'history-ice') Object.assign(ice, { mode: 'spatial', era: 0, depth: 0 });
   }
-  return {renders,bind,click,key,prepare,locate,resetView,updateUv,updateBriefing,trackDeskPointer,resize(){applyMapCamera();layoutEvidence();}};
+  return {clearMapUi,renders,bind,click,key,prepare,locate,resetView,updateUv,updateBriefing,trackDeskPointer,resize(){applyMapCamera();layoutEvidence();}};
 };
