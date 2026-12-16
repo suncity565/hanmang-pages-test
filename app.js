@@ -719,7 +719,7 @@ let opticsSession;
 function openEquipment(id) {
   const item = equipmentIndex.get(id);
   if (!item) return;
-  const title = item.category === '组织标识' ? item.name : `${item.model} ${item.name}`;
+  const title = item.imageTitle ?? (item.category === '组织标识' ? item.name : `${item.model} ${item.name}`);
   openOptics({ item, images: [{src:item.image,title}, ...(item.extraImages ?? [])] });
 }
 
@@ -964,7 +964,10 @@ function openColdwarDossier(id, opts = {}) {
   const item = coldwarTheaterDossiers[id];
   const title = escapeHtml(item.title);
   const backButton = inspectorBackButton({ id, dossier: true }, opts);
-  const image = assetFrame(item.image, item.title, { slot: 'cw-dossier-image', eager: true });
+  const vectorPreview = spatial.renderColdwarPreview?.(id);
+  const evidence = vectorPreview
+    ? `<button type="button" class="dossier-evidence cw-dossier-evidence cw-sector-preview-btn" data-space="map-coldwar-zoom" aria-label="放大查看原协和地区八方割据态势">${vectorPreview}</button>`
+    : `<button type="button" class="dossier-evidence cw-dossier-evidence" data-visual-src="${escapeHtml(item.image)}" data-visual-title="${title}" aria-label="打开${title}大图">${assetFrame(item.image, item.title, { slot: 'cw-dossier-image', eager: true })}</button>`;
   const action = id === 'cw-concord-macro'
     ? '<button type="button" class="sys-button btn-primary chamfer-sm" data-space="map-coldwar-zoom">放大查看八方割据态势 ↗</button>'
     : '<button type="button" class="sys-button" data-cw-overview>返回原协和解体总览</button>';
@@ -972,7 +975,7 @@ function openColdwarDossier(id, opts = {}) {
   setInspectorContent(`<header class="dossier-topbar"><div class="inspector-nav-left">${backButton}</div></header>
     <div class="dossier-content"><div class="detail-header"><span class="stamp conditional cw-dossier-label">CONDITIONAL // 冷战两极战区轻档案</span>
       <h1>${title}</h1><p>${escapeHtml(item.tag)}</p></div>
-      <button type="button" class="dossier-evidence cw-dossier-evidence" data-visual-src="${escapeHtml(item.image)}" data-visual-title="${title}" aria-label="打开${title}大图">${image}</button>
+      ${evidence}
       <p class="detail-lead">${escapeHtml(item.summary)}</p><footer class="space-actions">${action}</footer></div>`);
   showInspector();
 }

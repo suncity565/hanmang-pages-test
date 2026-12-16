@@ -759,10 +759,20 @@
     '联邦学生会': '未来联邦制度区分政治领导人员、高级行政人员与常任专业工作人员。此图归为人员形象。',
     '诺斯波特制造学院': '舰队呈现英联邦式军事传统及瑞典式工业工程思路。海军设计的整体时代参考为一战对应的 20 世纪 70–80 年代。'
   };
-  for (let number = 127; number <= 163; number += 1) {
-    const id = 'HM-EQP-' + String(number).padStart(4, '0');
-    const item = indexed.get(id);
-    amend(id, { designReference: referenceByAcademy[item.academy] });
+  for (const item of data.equipmentRecords.slice(126)) {
+    amend(item.archiveId, { designReference: referenceByAcademy[item.academy] });
+  }
+
+  for (const [archiveId, name, entityId] of [
+    ['HM-IMG-0028', '巡纪部标识', 'HM-ACA-0001'],
+    ['HM-IMG-0029', '公序委员会标识', 'HM-ACA-0003']
+  ]) {
+    const academy = indexed.get(entityId);
+    const emblem = window.HANMANG_VISUAL_MANIFEST.auxiliaryEmblems[entityId].find(image => image.title === name);
+    append('visuals', {
+      archiveId, name, entityId, entityName: academy.name, src: emblem.src,
+      assetType: '组织标识', displayRole: name, sourceStatus: '最新原图已归档', versionIntroduced: '2026-12-17'
+    });
   }
 
   const additions = [

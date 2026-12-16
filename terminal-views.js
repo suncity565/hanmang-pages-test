@@ -1580,5 +1580,15 @@ window.createTerminalViews = function createTerminalViews(api) {
     if(view==='evidence-desk'){evidence.extra=[];evidence.selected='';}
     if (view === 'history-ice') Object.assign(ice, { mode: 'spatial', era: 0, depth: 0 });
   }
-  return {clearMapUi,renders,bind,click,key,prepare,locate,resetView,updateUv,updateBriefing,trackDeskPointer,resize(){applyMapCamera();layoutEvidence();}};
+  function renderColdwarPreview(id) {
+    if (id !== 'cw-concord-macro') return '';
+    // Crop the unlabelled 1920 × 1080 base layer before pins and annotations.
+    return `<span class="cw-sector-preview" aria-hidden="true">
+      <svg class="cw-sector-preview__svg" viewBox="345 535 570 380">
+        <image href="${h(assetUrl(coldwarScenario.holoSrc))}" width="1920" height="1080"/>
+      </svg>
+    </span>`;
+  }
+
+  return {renderColdwarPreview,clearMapUi,renders,bind,click,key,prepare,locate,resetView,updateUv,updateBriefing,trackDeskPointer,resize(){applyMapCamera();layoutEvidence();}};
 };
