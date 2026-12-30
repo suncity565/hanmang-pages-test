@@ -8,17 +8,25 @@ window.createTerminalViews = function createTerminalViews(api) {
   const choose = (label, key, value, active) => `<button type="button" class="sys-button" data-space="${key}" data-value="${value}" aria-pressed="${String(active)}">${label}</button>`;
   const formal = item => stamp(item.canonStatus, /条件|待|独立|创作/.test(item.canonStatus) ? 'conditional' : 'verified');
 
+  // Month precision for the armistice: include all of September.
   const eras = [
-    { label:'战后风暴', years:'1035–1038', start:1035, end:1038 },
-    { label:'第一次学院战争', years:'1025–1034', start:1025, end:1034 },
-    { label:'战前秩序', years:'995–1024', start:995, end:1024 }
+    { label:'战后风暴', years:'1035–1038', from:10350000 },
+    { label:'战后重组', years:'1027.10–1034', from:10271000 },
+    { label:'第一次学院战争', years:'1025.2.5–1027.9', from:10250205 },
+    { label:'战前秩序', years:'995–1025.2.4', from:0 }
   ];
   const ice = { mode:'spatial', era:0, depth:0 };
-  const eventYear = item => (item.dateParts ?? [Number(item.dateLabel.split('.')[0])])[0];
-  const eraEvents = () => {
-    const { start, end } = eras[ice.era];
-    return orderedTimeline(data.events).filter(event => eventYear(event) >= start && eventYear(event) <= end).reverse();
-  };
+  const eventDate = item => item.dateParts ?? item.dateLabel.split('.').map(Number);
+  const eventYear = item => eventDate(item)[0];
+  function dateKey(item) {
+    const [year,month=0,day=0] = eventDate(item);
+    return year*10000 + month*100 + day;
+  }
+  function eraIndex(item) {
+    const key = dateKey(item);
+    return eras.findIndex(era => key >= era.from);
+  }
+  const eraEvents = () => orderedTimeline(data.events).filter(event => eraIndex(event) === ice.era).reverse();
 
   function iceContent() {
     const events = eraEvents();
@@ -65,12 +73,19 @@ window.createTerminalViews = function createTerminalViews(api) {
   }
 
   function bindIce() {
+    const bar = app.querySelector('.ice-shell > .space-bar');
+    const selectedEra = bar?.querySelector('[aria-pressed="true"]');
+    if (selectedEra && bar.scrollWidth > bar.clientWidth) {
+      bar.scrollLeft = selectedEra.offsetLeft + (selectedEra.offsetWidth - bar.clientWidth) / 2;
+    }
     const stage = app.querySelector('.ice-stage');
     if (!stage) return;
     const mountedAt = performance.now();
     let wheel = 0, last = -Infinity;
     stage.addEventListener('wheel', event => {
       if (event.ctrlKey) return;
+      const card = event.target.closest('[data-position="0"]');
+      if (card && (event.deltaY < 0 ? card.scrollTop > 0 : card.scrollTop + card.clientHeight < card.scrollHeight - 1)) return;
       const delta = event.deltaY * (event.deltaMode ? 16 : 1);
       if ((ice.depth === 0 && delta < 0) || (ice.depth === eraEvents().length + 1 && delta > 0)) return;
       event.preventDefault();
@@ -83,14 +98,19 @@ window.createTerminalViews = function createTerminalViews(api) {
       wheel = 0;
     }, {passive:false});
     let touch;
-    stage.addEventListener('pointerdown', event => {
-      if (event.pointerType==='touch' && !event.target.closest('button')) touch=event.clientY;
-    });
-    stage.addEventListener('pointerup', event => {
-      if (touch !== undefined && Math.abs(event.clientY-touch)>45) iceDepth(ice.depth+Math.sign(touch-event.clientY));
-      touch=undefined;
-    });
-    stage.addEventListener('pointercancel',()=>{touch=undefined;});
+    stage.addEventListener('touchstart', event => {
+      const card = event.target.closest('[data-position="0"]');
+      touch = undefined;
+      if (event.touches.length !== 1 || event.target.closest('button')) return;
+      if (card && card.scrollHeight > card.clientHeight) return;
+      touch = event.touches[0].clientY;
+    }, {passive:true});
+    stage.addEventListener('touchend', event => {
+      const delta = touch - event.changedTouches[0].clientY;
+      if (Math.abs(delta) > 45) iceDepth(ice.depth + Math.sign(delta));
+      touch = undefined;
+    }, {passive:true});
+    stage.addEventListener('touchcancel',()=>{touch=undefined;});
   }
 
   const mapYears = [
@@ -101,7 +121,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     [1037,'1037年开局局势','academies'],
     [1038,'砺铁秘密协定曝光','academies']
   ];
-  const map = { id:'academies', year:1037, holo:true, markers:true, organizations:false, lines:true, pulses:true, calibrating:false,
+  const map = { event:null, id:'academies', year:1037, holo:true, markers:true, organizations:false, lines:true, pulses:true, calibrating:false,
     mobileLayersOpen:false, mobileBriefOpen:false,
     selected:data.academies[0].archiveId, coords:{}, zoom:1, x:0, y:0, highlighted:'', showFuture:false };
   const mapWidth=2752, mapHeight=1536;
@@ -130,7 +150,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     }
   };
   const mapYearOverlayRecord = {
-    1025: () => read('HM-EVT-0035') || read('HM-EVT-0018'),
+    1025: () => read('HM-EVT-0018'),
     1027: () => read('HM-EVT-0021') || read('HM-EVT-0022'),
     1035: () => read('HM-EVT-0030'),
     1036: () => read('HM-EVT-0031'),
@@ -140,7 +160,9 @@ window.createTerminalViews = function createTerminalViews(api) {
   const findMapEntry = id => manifest.maps.find(item => item.id === id) || scenarioMaps.find(item => item.id === id);
   const activeHoloSrc = () => findMapEntry(map.id)?.holoSrc || '';
   const hasHolo = () => Boolean(activeHoloSrc());
-  const isWw1Era = () => map.id === 'ww1-early' || map.id === 'ww1-late' || (map.id === 'academies' && map.year <= 1027);
+  const mapOriginal = () => map.holo && hasHolo() ? activeHoloSrc() : (findMapEntry(map.id)?.src || manifest.maps[0].src);
+  const mapToneLabel = () => map.event && !hasHolo() ? '地形底图' : map.holo && hasHolo() ? '电子全息图' : '实绘原图';
+  const isWw1Era = () => map.id === 'ww1-early' || map.id === 'ww1-late';
   const isFederation = () => map.id === 'federation';
   const isNorthCrisis = () => map.id === 'north-crisis';
   const isColdWar = () => map.id === 'coldwar';
@@ -273,8 +295,27 @@ window.createTerminalViews = function createTerminalViews(api) {
   const mapPoint = id => coldwarPins[id]?.point ?? map.coords[map.id]?.[id] ?? coordinates.historical[map.id]?.[id] ?? coordinates.academies[id] ?? coordinates.organizations[id] ?? coordinates.regions?.[id];
   const point = id => { const [x,y]=mapPoint(id); return [x*mapWidth/100,y*mapHeight/100]; };
   const archivalRelations = year => data.relations.filter(item => item.dateStart !== null && item.dateStart <= year && (!item.dateEnd || item.dateEnd >= year));
+  // Year-only relationship records need finer bounds on event deep links.
+  function activeAtEvent(id) {
+    if (!map.event) return true;
+    const date = dateKey(map.event);
+    switch (id) {
+      case 'HM-ACA-0005': return date >= 10090000;
+      case 'HM-ORG-0001': return date >= 10000800 && date <= 10191130;
+      case 'HM-ORG-0002': return date >= 10210000;
+      case 'HM-ORG-0003': return date >= 10210900;
+      case 'HM-ORG-0004': return eraIndex(map.event) === 2;
+      case 'HM-ORG-0005': return date >= 10260200;
+      case 'HM-ORG-0006': return date >= 10340200;
+      case 'HM-ORG-0008': return date >= 10340000;
+      case 'HM-TOP-0044': return date >= 10200400;
+      default: return true;
+    }
+  }
   const connections = () => [
-    ...archivalRelations(map.year).map(item=>({id:item.archiveId,from:item.fromId,to:item.toId,label:item.relationType,secret:item.visibility==='秘密'})),
+    ...archivalRelations(map.year).filter(item => activeAtEvent(item.fromId) && activeAtEvent(item.toId) &&
+      !(map.event && item.archiveId === 'HM-REL-0003' && dateKey(map.event) >= 10271100) &&
+      !(map.event && item.archiveId === 'HM-REL-0006' && dateKey(map.event) >= 10270400)).map(item=>({id:item.archiveId,from:item.fromId,to:item.toId,label:item.relationType,secret:item.visibility==='秘密'})),
     ...coordinates.lines.filter(line=>line.year===map.year),
   ].filter(item=>mapPoint(item.from)&&mapPoint(item.to));
 
@@ -299,7 +340,8 @@ window.createTerminalViews = function createTerminalViews(api) {
     const annual = isScenario() ? [] : connections();
     const clean = annual.filter(item=>!item.secret);
     const secret = annual.filter(item=>item.secret);
-    const pulses = scenarioPulses ?? pulseByYear[map.year] ?? [];
+    const eventPulse = map.event && mapPoint(map.highlighted) ? [map.highlighted] : [];
+    const pulses = scenarioPulses ?? (map.event ? eventPulse : pulseByYear[map.year] ?? []);
     return `<svg class="map-vectors" viewBox="0 0 2752 1536" preserveAspectRatio="none" aria-hidden="true">
       <defs><clipPath id="mapUvSpot" clipPathUnits="userSpaceOnUse"><circle r="0"/></clipPath></defs>
       <g class="map-public-lines"${map.lines?'':' hidden'}>${clean.map(drawConnection).join('')}</g>
@@ -461,6 +503,9 @@ window.createTerminalViews = function createTerminalViews(api) {
       if (cold && id==='HM-ACA-0011') { pinName = '北诺斯波特'; pinSub = '联约托管区'; x = 68.8; y = 25.0; }
       if (cold && id==='HM-ACA-0005') { pinName = '诺斯波特（原铁律宣称政权）'; pinSub = '南半部合并政权'; x = 62.5; y = 42.5; }
       let visible = map.calibrating || ((id.startsWith('HM-ORG') ? map.organizations : map.markers) && (!isFuture || map.showFuture));
+      if (!activeAtEvent(id)) visible = false;
+      if (map.event && isConcos && map.year < 1033) pinSub = '康科斯自贸区';
+      if (map.event && id === 'HM-ORG-0004' && ww1) pinSub = '学院同盟 · 战时';
       if ((isConcos && fedLike) || (cold && id === 'HM-ACA-0002')) visible = false;
       if (cold && (id==='HM-ORG-0005' || id==='HM-ORG-0003')) visible = map.markers || map.organizations;
       if (fedLike && id==='HM-ORG-0007') visible = map.markers || map.showFuture;
@@ -499,12 +544,12 @@ window.createTerminalViews = function createTerminalViews(api) {
           <div class="chamfer-box"><div class="chamfer-inner">
             <fieldset><legend>历史与实绘底图</legend>${manifest.maps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
             <fieldset><legend>未来 / 条件格局</legend>${scenarioMaps.map(item=>choose(h(item.label),'map-base',item.id,map.id===item.id)).join('')}</fieldset>
-            <fieldset><legend>光学显示</legend>${mapSwitch(map.holo && hasHolo()?'电子全息图':'实绘原图','map-tone','',map.holo && hasHolo())}
+            <fieldset><legend>光学显示</legend>${mapSwitch(mapToneLabel(),'map-tone','',map.holo && hasHolo())}
               ${mapSwitch('学院旗徽节点','map-layer','markers',map.markers)}${mapSwitch('跨校组织','map-layer','organizations',map.organizations)}${mapSwitch('战略与秘密连线','map-layer','lines',map.lines)}
               ${mapSwitch('事件热区','map-layer','pulses',map.pulses)}${mapSwitch('未来条件示意','map-layer','showFuture',map.showFuture)}
             </fieldset>
             <div class="map-panel-actions">
-              <a class="sys-button" data-map-original href="${h(assetUrl(activeHoloSrc() || manifest.maps[0].src))}" target="_blank" rel="noopener">原尺寸底图</a>
+              <a class="sys-button" data-map-original href="${h(assetUrl(mapOriginal()))}" target="_blank" rel="noopener">原尺寸底图</a>
               <button type="button" class="sys-button map-calibration-toggle" data-space="map-calibrate" aria-expanded="${map.calibrating}">校准坐标</button>
             </div>
           </div></div>
@@ -534,7 +579,7 @@ window.createTerminalViews = function createTerminalViews(api) {
       </div>
       <div class="map-timeline-deck chamfer" role="group" aria-label="活体纪年推演">
         <div class="tl-cell"><strong class="big-year-num"></strong><span class="alondo-era">ALONDO ERA</span><div class="tension-meta"><span>TENSION</span><output></output></div><div class="tension-track"><div class="tension-fill"></div></div><button type="button" class="sys-button map-mobile-brief-btn" data-space="map-mobile-brief" aria-controls="mapBrief" aria-expanded="${map.mobileBriefOpen}">简报</button></div>
-        <div class="tl-cell"><div class="tl-detents">${mapYears.map(([year,label])=>`<button class="tl-year-btn" type="button" data-space="map-year" data-value="${year}" aria-pressed="${map.year===year}" title="${label}"><i class="tl-diamond"></i>${year}</button>`).join('')}</div>
+        <div class="tl-cell"><div class="tl-detents">${mapYears.map(([year,label])=>`<button class="tl-year-btn" type="button" data-space="map-year" data-value="${year}" aria-pressed="${!map.event && !isScenario() && map.year===year}" title="${label}"><i class="tl-diamond"></i>${year}</button>`).join('')}</div>
           <button type="button" class="autoplay-btn" data-space="map-play" aria-label="自动推演" aria-pressed="false">▶ 自动推演</button></div>
         <div id="mapBrief" class="tl-cell timeline-briefing-box${map.mobileBriefOpen ? ' is-mobile-open' : ''}"><div class="briefing-header"><strong class="briefing-title"></strong><a href="#relations">关系档案 ↗</a></div><p class="briefing-desc"></p></div>
       </div>
@@ -674,15 +719,15 @@ window.createTerminalViews = function createTerminalViews(api) {
       return;
     }
     const step = mapYears.findIndex(([year]) => year === map.year);
-    const record = mapYearOverlayRecord[map.year]?.() || orderedTimeline(data.events).filter(event => eventYear(event) <= map.year).at(-1);
+    const record = map.event || mapYearOverlayRecord[map.year]?.() || orderedTimeline(data.events).filter(event => eventYear(event) <= map.year).at(-1);
     const briefing = api.stanceFor(record);
     app.querySelector('.perspective-badge-hud .p-name').textContent = briefing.stance.full;
-    const tension = [22, 42, 56, 70, 82, 95][step < 0 ? 4 : step];
+    const tension = step < 0 || (map.event && map.id === 'terrain') ? null : [22, 42, 56, 70, 82, 95][step];
     yearEl.textContent = map.year;
-    eraEl.textContent = 'ALONDO ERA';
-    deck.querySelector('.tension-meta output').textContent = tension + '%';
-    deck.querySelector('.tension-fill').style.width = tension + '%';
-    deck.querySelector('.briefing-title').textContent = briefing.title || record.name;
+    eraEl.textContent = map.event ? record.dateLabel : 'ALONDO ERA';
+    deck.querySelector('.tension-meta output').textContent = tension == null ? '—' : tension + '%';
+    deck.querySelector('.tension-fill').style.width = (tension ?? 0) + '%';
+    deck.querySelector('.briefing-title').textContent = (map.event ? record.dateLabel + ' · ' : '') + (briefing.title || record.name);
     deck.querySelector('.briefing-desc').innerHTML = richText(briefing.text);
   }
 
@@ -702,7 +747,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     button.textContent = '❚❚ 暂停';
     button.setAttribute('aria-pressed','true');
     playback = setInterval(() => {
-      const next = mapYears[mapYears.findIndex(([year]) => year === map.year) + 1];
+      const next = mapYears.find(([year]) => year > map.year);
       if (next) setMapYear(next[0]);
       if (!next || next === mapYears.at(-1)) stopPlayback();
     }, 1800);
@@ -727,8 +772,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     camera.querySelector('.map-art').classList.toggle('map-art--holo', holoReady);
     camera.querySelector('.map-overlay').innerHTML=mapVectors()+`<div class="map-pins">${mapMarkers()}</div>`;
     api.bindAssets(camera.querySelector('.map-overlay'));
-    const entry = findMapEntry(map.id);
-    app.querySelector('[data-map-original]').href=assetUrl(holoReady ? activeHoloSrc() : (entry?.src || manifest.maps[0].src));
+    app.querySelector('[data-map-original]').href=assetUrl(mapOriginal());
     const legendEl = app.querySelector('.map-scenario-legend');
     if (legendEl) {
       const legendHtml = scenarioLegendMarkup();
@@ -738,10 +782,11 @@ window.createTerminalViews = function createTerminalViews(api) {
     app.querySelectorAll('[data-space^="map-"]').forEach(button=>{
       const value=button.dataset.value;
       if(button.dataset.space==='map-tone') {
-        button.querySelector('.switch-label').textContent=holoReady?'电子全息图':'实绘原图';
+        button.disabled=Boolean(map.event && !hasHolo());
+        button.querySelector('.switch-label').textContent=mapToneLabel();
         button.setAttribute('aria-pressed',String(holoReady));
       } else if(button.dataset.space==='map-base')button.setAttribute('aria-pressed',String(value===map.id));
-      else if(button.dataset.space==='map-year')button.setAttribute('aria-pressed',String(!isScenario() && Number(value)===map.year));
+      else if(button.dataset.space==='map-year')button.setAttribute('aria-pressed',String(!map.event && !isScenario() && Number(value)===map.year));
       else if(button.dataset.space==='map-layer')button.setAttribute('aria-pressed',String(map[value]));
     });
     app.querySelector('.map-calibration').hidden=!map.calibrating;
@@ -753,6 +798,8 @@ window.createTerminalViews = function createTerminalViews(api) {
   function setMapYear(year) {
     const step=mapYears.find(item=>item[0]===year);
     if(!step)return;
+    map.event=null;
+    map.highlighted='';
     map.year=year;
     map.id=step[2];
     Object.assign(map,{zoom:1,x:0,y:0});
@@ -831,6 +878,8 @@ window.createTerminalViews = function createTerminalViews(api) {
       mapObserver = new ResizeObserver(() => applyMapCamera());
       mapObserver.observe(camera);
     }
+    const tone = app.querySelector('[data-space="map-tone"]');
+    if (tone) tone.disabled = Boolean(map.event && !hasHolo());
     applyMapCamera();
     revealMapYears();
     updateUv(0,0,false);
@@ -1451,11 +1500,13 @@ window.createTerminalViews = function createTerminalViews(api) {
         break;
       case 'map-base':
         stopPlayback();
+        map.event=null;
+        map.highlighted='';
         map.id=value;
         if(value==='ww1-early') map.year=1025;
         else if(value==='ww1-late') map.year=1027;
         else if(value==='academies') map.year=1037;
-        else if(value==='terrain' && isScenario()) map.year=1037;
+        else if(value==='terrain' && !mapYears.some(([year])=>year===map.year)) map.year=1037;
         if(isScenario()){map.holo=true;Object.assign(map,{zoom:1,x:0,y:0});}
         else if(!hasHolo())map.holo=false;
         if (isNarrowMap() && map.mobileLayersOpen) {
@@ -1466,7 +1517,12 @@ window.createTerminalViews = function createTerminalViews(api) {
         updateMap();
         revealMapYears();
         break;
-      case 'map-tone':if(isScenario()){map.id='academies';map.holo=false;}else{map.holo=!map.holo;if(map.holo&&!hasHolo())map.id='academies';}updateMap();break;
+      case 'map-tone':
+        if(map.event && !hasHolo()) break;
+        if(isScenario()){map.id='academies';map.holo=false;}
+        else {map.holo=!map.holo;if(map.holo&&!hasHolo())map.id='academies';}
+        if (map.id==='academies' && !mapYears.some(([year])=>year===map.year)) map.year=1037;
+        updateMap();break;
       case 'map-layer':map[value]=!map[value];updateMap();break;
       case 'map-year':stopPlayback();setMapYear(Number(value));break;
       case 'map-play':togglePlayback(button);break;
@@ -1527,15 +1583,23 @@ window.createTerminalViews = function createTerminalViews(api) {
     const item=read(id);
     if(view==='war-map'){
       if(item?.entityType==='event'){
-        const year=eventYear(item);
-        setMapYear(year<=1025?1025:year<=1034?1027:year<=1035?1035:year<=1036?1036:year<=1037?1037:1038);
-        map.highlighted=({'HM-EVT-0030':'HM-ACA-0001','HM-EVT-0031':'HM-ACA-0004','HM-EVT-0032':'HM-ORG-0006','HM-EVT-0033':'HM-ACA-0005','HM-EVT-0034':'HM-TOP-0044','HM-EVT-0037':'HM-TOP-0044', 'HM-EVT-0036':'HM-ACA-0011'})[id]??'';
-      }else map.highlighted=id;
+        stopPlayback();
+        const year = eventYear(item);
+        // Historical events can share a year, but never a briefing.
+        // Use the terrain plate where no contemporary political map exists.
+        const period = eraIndex(item);
+        const base = period === 2 ? (year === 1027 ? 'ww1-late' : 'ww1-early')
+          : period === 0 ? 'academies' : 'terrain';
+        Object.assign(map,{event:item,year,id:base,zoom:1,x:0,y:0,showFuture:false,
+          mobileLayersOpen:false,mobileBriefOpen:isNarrowMap()});
+        map.highlighted=({'HM-EVT-0024':'HM-ACA-0006','HM-EVT-0025':'HM-ACA-0001','HM-EVT-0028':'HM-ACA-0001','HM-EVT-0029':'HM-ORG-0006','HM-EVT-0030':'HM-ACA-0001','HM-EVT-0031':'HM-ACA-0004','HM-EVT-0032':'HM-ORG-0006','HM-EVT-0033':'HM-ACA-0005','HM-EVT-0034':'HM-TOP-0044','HM-EVT-0037':'HM-TOP-0044', 'HM-EVT-0036':'HM-ACA-0011'})[id]??'';
+      }else { if(map.event) setMapYear(1037); map.highlighted=id; }
       if(map.highlighted.startsWith('HM-ORG'))map.organizations=true;
+      else if(map.highlighted) map.markers=true;
       if(['HM-ACA-0007','HM-ACA-0008','HM-ORG-0007'].includes(map.highlighted))map.showFuture=true;
     }
     if(view==='history-ice'&&item?.entityType==='event'){
-      ice.mode='spatial';ice.era=eras.findIndex(era=>eventYear(item)>=era.start&&eventYear(item)<=era.end);
+      ice.mode='spatial';ice.era=eraIndex(item);
       ice.depth=eraEvents().findIndex(event=>event.archiveId===id)+1;
     }
     if(view==='evidence-desk'){
@@ -1560,7 +1624,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     if(view==='war-map'&&map.highlighted){
       focusMap(map.highlighted);app.querySelector(`[data-map-pin="${map.highlighted}"]`)?.focus({preventScroll:true});
     }else if(view==='war-map'){
-      const step=app.querySelector(`[data-space="map-year"][data-value="${map.year}"]`);
+      const step=map.event ? mapDom() : app.querySelector(`[data-space="map-year"][data-value="${map.year}"]`);
       step?.classList.add('is-localized');step?.focus({preventScroll:true});
     }
     if(view==='history-ice'){
@@ -1577,6 +1641,7 @@ window.createTerminalViews = function createTerminalViews(api) {
     evidenceObserver?.disconnect();
     mapObserver?.disconnect();
     stopPlayback();
+    if(view==='war-map' && map.event) { map.mobileBriefOpen=false; setMapYear(1037); }
     if(view==='evidence-desk'){evidence.extra=[];evidence.selected='';}
     if (view === 'history-ice') Object.assign(ice, { mode: 'spatial', era: 0, depth: 0 });
   }

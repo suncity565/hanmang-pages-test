@@ -2284,7 +2284,7 @@ body.mode-spatial #app .atlas-shortcuts span { position:static; color:#B83438; }
 body.mode-spatial .ice-layout { display:block; width:100%; height:100%; }
 body.mode-spatial .tunnel-stage { min-height:0; border:0; clip-path:none; }
 body.mode-spatial .z-monolith {
-  min-height:0; max-height:calc(100% - 120px); border-left:3px solid #B83438;
+  min-height:0; max-height:calc(100% - 120px); justify-content:safe center; border-left:3px solid #B83438;
   transform:translate3d(calc(-50% + var(--depth)*24px),calc(-50% - var(--depth)*27px),calc(var(--depth)*-200px));
 }
 body.mode-spatial .z-monolith[data-position="0"] { transform:translate3d(-50%,-50%,0); }
@@ -2294,6 +2294,33 @@ body.mode-spatial .z-depth-gauge { max-height:65%; }
 body.mode-spatial .z-depth-gauge .gauge-btn { border:0; border-right:2px solid #27303A; text-align:right; background:transparent; }
 body.mode-spatial .z-depth-gauge .gauge-btn[aria-current="true"] { border-right-color:#B83438; background:#9A2A2D29; }
 body.mode-spatial .ice-ledger { height:100%; overflow:auto; padding:68px 24px 28px; }
+
+/* Keep the era controls clear of the active card and depth ruler. */
+@media (max-width: 1100px) {
+  body.mode-spatial .ice-shell > .space-bar {
+    top: 8px; left: 8px; max-width: calc(100% - 16px);
+    height: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
+  }
+  body.mode-spatial .ice-shell > .space-bar button { flex: none; white-space: nowrap; }
+  body.mode-spatial .ice-layout { position: relative; }
+  body.mode-spatial .ice-layout .z-depth-gauge {
+    position: absolute; right: 4px; top: 54%; width: 74px; padding: 4px;
+  }
+  body.mode-spatial .ice-layout .gauge-btn span { display: none; }
+  body.mode-spatial .ice-layout .gauge-btn { display: block; padding: 5px 1px; font-size: 10px; }
+  body.mode-spatial .ice-layout .z-monolith {
+    left: calc(50% - 38px); top: calc(50% + 24px); width: min(820px, 100% - 94px);
+    max-height: calc(100% - 80px); justify-content: safe center; padding: clamp(10px, 3vw, 24px);
+  }
+  body.mode-spatial .ice-layout .z-monolith-year {
+    position: static; font-size: clamp(20px, 5vw, 32px); color: var(--text-metal);
+  }
+  body.mode-spatial .ice-layout .z-monolith-title { font-size: clamp(19px, 4vw, 28px); }
+  body.mode-spatial .ice-layout .ice-stage { touch-action: auto; }
+  body.mode-spatial .ice-layout .z-depth-gauge > div { scrollbar-width: thin; grid-template-columns: minmax(0, 1fr); }
+  body.mode-spatial .ice-layout .z-depth-gauge .gauge-btn { padding-inline: 1px; letter-spacing: 0; }
+  body.mode-spatial .ice-layout .z-depth-gauge .eyebrow { letter-spacing: 0; }
+}
 
 /* Real-map camera and floating controls */
 body.mode-spatial :is(.map-console,.map-desk,.map-camera) { width:100%; height:100%; min-height:0; border:0; clip-path:none; }
@@ -2643,6 +2670,11 @@ body.mode-spatial #optics .optics-layout--visual .optics-specs { display:none; }
   body.mode-spatial .map-timeline-deck { grid-template-columns:105px minmax(0,1fr); }
   body.mode-spatial .map-timeline-deck .timeline-briefing-box { display:none; }
   body.mode-spatial .z-depth-gauge { right:4px; }
+}
+@media (min-width: 641px) and (max-width: 960px) {
+  body.mode-spatial .map-timeline-deck .timeline-briefing-box {
+    display: flex; grid-column: 1 / -1; padding: 6px 12px; gap: 0;
+  }
 }
 @media (max-width:760px) {
   body.mode-spatial #sidebar { display:flex; align-items:center; }
