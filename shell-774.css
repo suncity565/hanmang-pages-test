@@ -3742,3 +3742,51 @@ body.mode-spatial #inspector .cw-dossier-label { float:none; white-space:normal;
     height:18px;
   }
 }
+
+/* LCG mobile reading layout */
+@media (max-width:860px) {
+  body.mode-spatial #inspector.is-binder .binder-spine { display:none; }
+  body.mode-spatial #inspector.is-binder .binder-spread {
+    display:block; overflow:auto; overscroll-behavior:contain;
+  }
+  body.mode-spatial #inspector.is-binder .binder-page {
+    overflow:visible; height:auto; padding:18px 16px; overflow-wrap:anywhere;
+  }
+  body.mode-spatial #inspector.is-binder .binder-page-left { border-right:0; border-bottom:1px solid #35404c; }
+  body.mode-spatial #inspector.is-binder .binder-topbar { padding-left:10px; gap:6px; height:auto; min-height:54px; padding-block:5px; }
+  body.mode-spatial #inspector.is-binder .inspector-nav-left { display:grid; gap:4px; }
+  body.mode-spatial #inspector.is-binder .inspector-back:disabled { display:none; }
+  body.mode-spatial #inspector.is-binder .inspector-back:not(:disabled) { padding:0 6px; justify-self:start; }
+  body.mode-spatial #inspector.is-binder .file-no { font-size:11px; letter-spacing:.04em; white-space:normal; overflow-wrap:anywhere; }
+  body.mode-spatial #app[data-view="overview"] {
+    display:block; overflow-y:auto; overflow-x:hidden; padding:14px 0 20px;
+  }
+  body.mode-spatial #app[data-view="overview"] .world-hero {
+    margin:0 auto; grid-template-columns:minmax(0,1fr); height:auto; gap:16px;
+    padding:clamp(14px,4vw,24px);
+  }
+  body.mode-spatial #app .world-motto span { white-space:normal; font-size:clamp(18px,5.5vw,32px); }
+  body.mode-spatial #app .world-hero__visual { height:clamp(194px,64vw,300px); overflow:hidden; }
+  body.mode-spatial #app .world-mark-wrap { grid-template:100% / 100%; aspect-ratio:auto; padding-top:32px; }
+  body.mode-spatial #app .world-mark-wrap .asset-image { width:100%; height:100%; object-fit:contain; }
+  body.mode-spatial #app[data-view="overview"] .atlas-shortcuts {
+    margin:12px auto 0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  }
+  body.mode-spatial #app .atlas-shortcuts button {
+    display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center;
+    padding:10px 8px; gap:5px; min-width:0; text-align:left;
+  }
+  body.mode-spatial #app .atlas-shortcuts button b { font-size:13px; letter-spacing:0; }
+  body.mode-spatial #app .atlas-shortcuts button small { grid-column:1/-1; color:#dc8989; text-wrap:balance; font-size:clamp(10px,3.1vw,11px); }
+}
+@media (max-width:768px) {
+  body.mode-spatial #sidebar { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:36px 44px; padding:4px 8px; gap:3px 6px; }
+  body.mode-spatial #sidebar #nav { display:grid; grid-template-columns:1fr 1fr 1.24fr 1fr 1.24fr; padding-inline:0; gap:0; }
+  body.mode-spatial #sidebar #nav a.view-tab { min-width:0; padding:0; font-size:clamp(10px,2.95vw,13px); letter-spacing:0; }
+}
+@media (min-width:769px) and (max-width:860px) {
+  body.mode-spatial #sidebar .stance-pill { min-width:30px; min-height:36px; font-size:11px; }
+  body.mode-spatial #sidebar .stance-pill::before { content:attr(data-stance); }
+  body.mode-spatial #sidebar .stance-pill :is(.dot,.stance-full) { display:none; }
+  body.mode-spatial #sidebar #nav a.view-tab { min-height:38px; font-size:11px; }
+}
